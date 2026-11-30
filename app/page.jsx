@@ -42,6 +42,9 @@ export default function Home() {
   const [savedGroups, setSavedGroups] = useState([]);
   const [impostorCount, setImpostorCount] = useState(1);
   const [impostorMode, setImpostorMode] = useState('none');
+  const [impostorAwareness, setImpostorAwareness] = useState('aware');
+  const [impostorAlliance, setImpostorAlliance] = useState('team');
+  const [eliminationMode, setEliminationMode] = useState(true);
   const [randomWordsOn, setRandomWordsOn] = useState(false);
   const [perTimerOn, setPerTimerOn] = useState(true);
   const [roundTimerOn, setRoundTimerOn] = useState(true);
@@ -103,7 +106,15 @@ export default function Home() {
     const ids = clean.map((_, i) => i).sort(() => Math.random() - 0.5);
     const impostors = new Set(ids.slice(0, impostorCount));
     const playersData = clean.map((name, i) => ({ name, role: impostors.has(i) ? 'impostor' : 'crew' }));
-    setGame({ players: playersData, secretWord: chosen, impostors: [...impostors], selectedCategories: [...selectedCategories] });
+    setGame({
+      players: playersData,
+      secretWord: chosen,
+      impostors: [...impostors],
+      selectedCategories: [...selectedCategories],
+      impostorAwareness: clean.length > 0 && impostorCount >= 2 ? impostorAwareness : 'aware',
+      impostorAlliance: clean.length > 0 && impostorCount >= 2 && impostorAwareness === 'aware' ? impostorAlliance : 'lone',
+      eliminationMode
+    });
     setIndex(0); setRevealed(false); setStage('cards'); setFinalResult(null); setFinalGuess(''); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null);
   }
   function finishDistribution() {
@@ -194,9 +205,12 @@ export default function Home() {
   }
   function resolveAccusation(correctGuess) {
     if (accusedIndex === null) return;
-    const nextEliminated = [...eliminated, accusedIndex]; setEliminated(nextEliminated);
-    if (players[accusedIndex].role === 'impostor' && correctGuess) { setFinalResult('impostor'); setStage('game-over'); return; }
-    if (players[accusedIndex].role === 'impostor' && !correctGuess) {
+    const accusedIsImpostor = players[accusedIndex].role === 'impostor';
+    const shouldEliminate = accusedIsImpostor || eliminationMode;
+    const nextEliminated = shouldEliminate ? [...eliminated, accusedIndex] : [...eliminated];
+    setEliminated(nextEliminated);
+    if (accusedIsImpostor && correctGuess) { setFinalResult('impostor'); setStage('game-over'); return; }
+    if (accusedIsImpostor && !correctGuess) {
       const remainingImpostors = players.filter((p,i) => p.role === 'impostor' && !nextEliminated.includes(i)).length;
       if (remainingImpostors === 0) { setFinalResult('crew'); setStage('game-over'); return; }
     }
@@ -235,6 +249,25 @@ export default function Home() {
           <label className="block text-sm font-semibold">{t.impostors}<select className="field mt-2" value={impostorCount} onChange={e => setImpostorCount(Number(e.target.value))}>{Array.from({ length: Math.max(1, names.length - 1) }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}</select></label>
           <fieldset><legend className="mb-2 text-sm font-semibold">{t.info}</legend><div className="grid gap-2">{[['none', t.none], ['category', t.clue], ['decoy', t.decoy]].map(([v, label]) => <label className="option-row" key={v}><input type="radio" checked={impostorMode === v} onChange={() => setImpostorMode(v)} name="impostor-mode"/>{label}</label>)}</div></fieldset>
         </section>
+        {impostorCount >= 2 && <section className="panel space-y-4 comic-feature-panel">
+          <div><div className="comic-burst-label">MULTI-IMPOSTOR RULES</div><h2 className="section-title">🎭 IMPOSTOR MODE</h2><p className="muted">Lalabas lang ang mga setting na ito kapag dalawa o higit pa ang Impostors.</p></div>
+          <fieldset className="space-y-2">
+            <legend className="font-extrabold">IMPOSTOR AWARENESS</legend>
+            <label className="option-row"><input type="radio" name="awareness" checked={impostorAwareness === 'aware'} onChange={() => setImpostorAwareness('aware')}/><span><strong>AWARE</strong><small className="block muted">Alam ng Impostor na siya ay Impostor.</small></span></label>
+            <label className="option-row"><input type="radio" name="awareness" checked={impostorAwareness === 'unaware'} onChange={() => setImpostorAwareness('unaware')}/><span><strong>UNAWARE</strong><small className="block muted">Hindi sasabihin sa kanya ang tunay niyang role; makakatanggap siya ng normal secret word.</small></span></label>
+          </fieldset>
+          <fieldset className="space-y-2">
+            <legend className="font-extrabold">IMPOSTOR ALLIANCE</legend>
+            <label className={`option-row ${impostorAwareness === 'unaware' ? 'opacity-50' : ''}`}><input type="radio" name="alliance" disabled={impostorAwareness === 'unaware'} checked={impostorAlliance === 'team'} onChange={() => setImpostorAlliance('team')}/><span><strong>TEAM IMPOSTOR</strong><small className="block muted">Makikita ng bawat Impostor kung sino ang mga kasamahan niya.</small></span></label>
+            <label className={`option-row ${impostorAwareness === 'unaware' ? 'opacity-50' : ''}`}><input type="radio" name="alliance" disabled={impostorAwareness === 'unaware'} checked={impostorAlliance === 'lone'} onChange={() => setImpostorAlliance('lone')}/><span><strong>LONE WOLF</strong><small className="block muted">Alam niyang Impostor siya pero hindi niya kilala ang ibang Impostors.</small></span></label>
+            {impostorAwareness === 'unaware' && <p className="muted text-xs">Hindi applicable ang Alliance sa Unaware mode dahil hindi alam ng player ang tunay niyang role.</p>}
+          </fieldset>
+        </section>}
+        <section className="panel space-y-4">
+          <div><div className="comic-burst-label">SURVIVAL RULES</div><h2 className="section-title">☠️ ELIMINATION MODE</h2></div>
+          <label className="option-row justify-between"><span><strong>Enable Elimination Mode</strong><small className="block muted mt-1">Kapag may unique majority vote, matatanggal ang napiling player kahit Crewmate. Unti-unting mababawasan ang natitirang players.</small></span><input type="checkbox" checked={eliminationMode} onChange={e => setEliminationMode(e.target.checked)}/></label>
+          <p className="muted text-xs">{eliminationMode ? 'ON: Every valid majority vote eliminates the accused player. If OFF, a wrongly accused Crewmate returns next round.' : 'OFF: Hindi matatanggal ang Crewmate kapag maling hinala; ang Impostor lang ang maaaring ma-eliminate.'}</p>
+        </section>
         <section className="panel space-y-4"><h2 className="section-title">{t.timers}</h2>
           <div className="option-row justify-between"><span>{t.per}</span><input type="checkbox" checked={perTimerOn} onChange={e => setPerTimerOn(e.target.checked)}/></div>
           {perTimerOn && <select className="field" value={perSeconds} onChange={e => setPerSeconds(Number(e.target.value))}>{TIMER_OPTIONS.map(n => <option value={n} key={n}>{n < 60 ? `${n} ${t.seconds}` : `${n / 60} ${t.minutes}`}</option>)}</select>}
@@ -248,8 +281,32 @@ export default function Home() {
       </div>}
 
       {stage === 'cards' && currentPlayer && <div className="flex flex-1 flex-col items-center justify-center gap-5 pb-8">
-        <div className="text-center"><div className="eyebrow">SECRET ROLE DISTRIBUTION · {index + 1}/{players.length}</div><h2 className="mt-2 text-2xl font-extrabold">{currentPlayer.name}</h2><p className="muted mt-1">Iabot ang cellphone sa player na ito.</p></div>
-        {!revealed ? <button className={`playing-card ${revealAnimating ? 'playing-card-lift' : ''}`} onClick={() => { if (revealAnimating) return; setRevealAnimating(true); setTimeout(() => { setRevealed(true); setRevealAnimating(false); }, 480); }}><div className="card-corner">♠</div><div className="card-mark"><DetectiveMark/></div><div className="card-name">{currentPlayer.name}</div><div className="card-hint">{t.tap}</div><div className="card-corner bottom">♠</div></button> : <div key={index} className="reveal-panel"><div className="reveal-card-face"><DetectiveMark/></div><div className="eyebrow">PRIVATE · {currentPlayer.name}</div><div className={`role-title ${privateRole.role === 'impostor' ? 'text-rose-300' : 'text-amber-200'}`}>{privateRole.role === 'impostor' ? t.impostor : t.crew}</div>{privateRole.role === 'crew' ? <><div className="secret-label">{t.secret}</div><div className="secret-word">{game.secretWord[language]}</div></> : <>{impostorMode === 'category' && <div className="secret-word">{game.secretWord.category}</div>}{impostorMode === 'decoy' && <div className="secret-word">{game.secretWord.decoy[language]}</div>}{impostorMode === 'none' && <p className="muted mt-3">Wala kang clue. Makinig nang mabuti!</p>}</>}<p className="muted mt-4 text-xs">Huwag ipakita ang screen sa ibang players.</p><button className="primary-btn mt-5 w-full" onClick={() => { setRevealed(false); setRevealAnimating(false); if (index + 1 < players.length) setIndex(index + 1); else finishDistribution(); }}>{index + 1 < players.length ? t.hide : t.begin}</button></div>}
+        <div className="text-center"><div className="eyebrow">SECRET ROLE DISTRIBUTION · {index + 1}/{players.length}</div><h2 className="mt-2 text-2xl font-extrabold">{currentPlayer.name}</h2><p className="muted mt-1">Iabot ang cellphone sa player na ito. Siguraduhing walang ibang nakakakita.</p></div>
+        <div className={`playing-card card-stage ${revealAnimating ? 'card-peek-animating' : ''} ${revealed ? 'card-stage-revealed' : ''}`} role="group" aria-label="Private role card">
+          <div className="card-corner">♠</div>
+          {!revealed ? <button className="card-front-hitarea" onClick={() => { if (revealAnimating) return; setRevealAnimating(true); setTimeout(() => { setRevealed(true); setRevealAnimating(false); }, 720); }} aria-label="Reveal secret role">
+            <div className="card-mark"><DetectiveMark/></div><div className="card-name">{currentPlayer.name}</div><div className="card-hint">TAP TO REVEAL</div>
+          </button> : <div className="card-secret-face">
+            <div className="reveal-card-face"><DetectiveMark/></div>
+            <div className="eyebrow">PRIVATE · {currentPlayer.name}</div>
+            {privateRole.role === 'impostor' && game.impostorAwareness !== 'unaware' ? <>
+              <div className="role-title text-rose-300">IMPOSTOR KA!</div>
+              {game.impostorMode === 'category' && <><div className="secret-label">CLUE</div><div className="secret-word">{game.secretWord.category}</div></>}
+              {game.impostorMode === 'decoy' && <><div className="secret-label">DECOY WORD</div><div className="secret-word">{game.secretWord.decoy[language]}</div></>}
+              {game.impostorMode === 'none' && <p className="muted mt-3">Wala kang clue. Makinig nang mabuti!</p>}
+              {game.impostorAlliance === 'team' && game.impostors.length > 1 && <div className="ally-list"><div className="secret-label">YOUR TEAM</div><div className="mt-2 flex flex-wrap justify-center gap-2">{game.impostors.filter(i => i !== index).map(i => <span className="ally-chip" key={i}>{players[i]?.name}</span>)}</div></div>}
+            </> : <>
+              <div className="role-title text-amber-200">{t.crew}</div>
+              <div className="secret-label">{game.impostorAwareness === 'unaware' && privateRole.role === 'impostor' ? 'YOUR SECRET WORD' : t.secret}</div>
+              <div className="secret-word">{game.secretWord[language]}</div>
+              {game.impostorAwareness === 'unaware' && privateRole.role === 'impostor' && <p className="muted mt-3 text-xs">Magbigay ng clue gaya ng normal na player. Hindi ipinapakita ang iyong hidden role.</p>}
+            </>}
+            <p className="muted mt-4 text-xs">Huwag ipakita ang screen sa ibang players.</p>
+            <button className="primary-btn mt-4 w-full" onClick={() => { setRevealed(false); setRevealAnimating(false); if (index + 1 < players.length) setIndex(index + 1); else finishDistribution(); }}>{index + 1 < players.length ? 'ITAGO AT IPASA' : t.begin}</button>
+          </div>}
+          <div className="card-corner bottom">♠</div>
+        </div>
+        {!revealed && <p className="muted text-xs">Pindutin ang card para umangat at mabuksan ang secret role.</p>}
       </div>}
 
       {stage === 'round-ready' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ALL PLAYERS HAVE SEEN THEIR ROLE · {randomWordsOn ? 'RANDOM WORDS ON' : 'CLASSIC WORD'}</div><h2 className="section-title">{t.discussion}</h2><div className="rounded-2xl bg-rose-600 p-5 text-white"><div className="text-sm opacity-80">{t.first}</div><div className="mt-2 text-3xl font-black">{players[firstPlayer]?.name}</div><div className="mt-1 text-xs">Randomly selected</div></div><div className="grid grid-cols-2 gap-3 text-left"><div className="stat-card"><div className="muted text-xs">Per player</div><strong>{perTimerOn ? formatTime(perSeconds) : t.noTimer}</strong></div><div className="stat-card"><div className="muted text-xs">Whole round</div><strong>{roundTimerOn ? formatTime(roundSeconds) : t.noTimer}</strong></div></div><button className="primary-btn w-full" onClick={beginRound}>{t.begin}</button></div>}
@@ -262,7 +319,7 @@ export default function Home() {
       {stage === 'no-majority' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">⚖️</div><div className="eyebrow">ROUND {roundNumber} RESULT</div><h2 className="text-2xl font-black">WALANG MAYORYANG BOTO</h2><p className="muted">Kailangan ng hindi bababa sa 2 boto at dapat walang tabla sa pinakamataas na boto. Walang matatanggal. Magpapatuloy ang laro sa susunod na round.</p><div className="space-y-2 text-left">{voteTally.map(([i,n]) => <div className="stat-card flex justify-between" key={i}><span>{players[i]?.name}</span><strong>{n} vote{n===1?'':'s'}</strong></div>)}</div><button className="primary-btn w-full" onClick={nextClueRound}>SIMULAN ANG ROUND {roundNumber + 1} →</button></div>}
       {stage === 'accused' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ROUND {roundNumber} · PINAKAMARAMING BOTO</div><div className="text-5xl">🎭</div><h2 className="text-3xl font-black">{players[accusedIndex]?.name}</h2><p className="muted">Siya ang may pinakamaraming boto ({voteTally.find(([i]) => i === accusedIndex)?.[1] || 0} votes). Siya ba ang impostor?</p>{players[accusedIndex]?.role === 'impostor' ? <><div className="rounded-2xl border border-rose-400/40 bg-rose-950/40 p-4"><div className="text-2xl font-black text-rose-200">IMPOSTOR!</div><p className="muted mt-2">May huling pagkakataon siyang hulaan ang secret word.</p></div><input className="field" placeholder={t.final} value={finalGuess} onChange={e => setFinalGuess(e.target.value)}/><button className="primary-btn w-full" onClick={() => resolveAccusation(finalGuess.trim().toLocaleLowerCase() === game.secretWord[language].toLocaleLowerCase())}>SUBMIT FINAL GUESS</button><button className="secondary-btn w-full" onClick={() => resolveAccusation(false)}>SKIP FINAL GUESS</button></> : <><div className="rounded-2xl bg-slate-800 p-4"><div className="text-xl font-black">HINDI SIYA IMPOSTOR</div><p className="muted mt-1">Crewmate ang natanggal.</p></div><button className="primary-btn w-full" onClick={() => resolveAccusation(false)}>CONTINUE TO NEXT ROUND</button></>}</div>}
       {stage === 'game-over' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">🏆</div><div className="eyebrow">GAME OVER · ROUND {roundNumber}</div><h2 className="text-3xl font-black">{finalResult === 'impostor' ? 'IMPOSTORS WIN!' : 'CREWMATES WIN!'}</h2><p className="muted">Secret word: <strong className="text-white">{game.secretWord[language]}</strong></p><div className="space-y-2 text-left">{players.map((p,i) => <div key={i} className="stat-card flex justify-between"><span>{p.name}</span><strong>{eliminated.includes(i) ? 'ELIMINATED' : p.role.toUpperCase()}</strong></div>)}</div><button className="primary-btn w-full" onClick={reset}>{t.restart}</button></div>}
-      <footer className="mt-auto pt-8 text-center text-[10px] tracking-widest text-white/35">SINO ANG IMPOSTOR? · VERSION 1.5.0</footer>
+      <footer className="mt-auto pt-8 text-center text-[10px] tracking-widest text-white/35">SINO ANG IMPOSTOR? · VERSION 1.7.0</footer>
     </div>
   </main>;
 }

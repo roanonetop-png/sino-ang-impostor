@@ -124,3 +124,25 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
 @keyframes comic-pop { 0% { transform: scale(.7) rotate(-5deg); opacity: 0; } 70% { transform: scale(1.06) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 .reveal-panel { animation: comic-pop .45s cubic-bezier(.2,.8,.2,1) both; }
 @media (max-width: 390px) { header .text-lg { font-size: 1.5rem; } }
+
+/* V1.7 — proper single-card reveal, multi-impostor privacy and elimination */
+.card-stage { min-height: 500px; perspective: 1200px; transform-style: preserve-3d; }
+.card-front-hitarea { position: absolute; inset: 0; display:flex; width:100%; flex-direction:column; align-items:center; justify-content:center; color:inherit; background:transparent; border:0; }
+.card-stage-revealed { background: linear-gradient(145deg,#18151f,#302532); border-color:#ffcf45; animation: card-open .72s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes card-open { 0% { transform: translateY(0) rotateY(0deg) scale(1); } 42% { transform: translateY(-46px) rotateY(18deg) scale(1.025); } 72% { transform: translateY(-18px) rotateY(-7deg) scale(1.01); } 100% { transform: translateY(0) rotateY(0deg) scale(1); } }
+.card-secret-face { position:relative; z-index:2; width:100%; min-height:480px; padding:26px 20px 22px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; animation: secret-face-in .38s ease-out both; }
+@keyframes secret-face-in { from { opacity:0; transform:translateY(24px) scale(.94); } to { opacity:1; transform:translateY(0) scale(1); } }
+.ally-list { width:100%; margin-top:12px; padding-top:8px; border-top:1px dashed rgba(255,207,69,.45); }
+.ally-chip { border:2px solid #ffcf45; border-radius:7px; background:#17131b; color:#ffdf76; padding:5px 10px; font-weight:900; font-size:.78rem; box-shadow:2px 2px 0 #09090d; }
+.card-stage .card-mark { height:240px; }
+.card-stage .card-mark img { max-height:235px; object-fit:contain; }
+.card-stage .card-corner { z-index:4; }
+@media (max-width:390px) { .card-stage { min-height:450px; } .card-secret-face { min-height:430px; padding:22px 14px; } }
+
+.card-peek-animating { animation: card-peek-return .72s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes card-peek-return {
+  0% { transform: translateY(0) rotateY(0deg) scale(1); }
+  36% { transform: translateY(-52px) rotateY(14deg) scale(1.035); box-shadow: 10px 18px 0 #050507, 0 0 0 4px #ffcf45 inset; }
+  68% { transform: translateY(-22px) rotateY(-8deg) scale(1.015); }
+  100% { transform: translateY(0) rotateY(0deg) scale(1); }
+}

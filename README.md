@@ -24,3 +24,12 @@ Push the project files to the existing GitHub repository and let Vercel deploy t
 - See `docs/V1.6-SPEC.md` for behavior, privacy rules, compatibility, and acceptance tests.
 
 **Note:** These are approved development specifications; the new gameplay options are not yet implemented in this source package.
+
+
+## Version 1.7.0
+- Impostor Awareness and Alliance settings are implemented in Game Setup and appear only when 2+ Impostors are selected.
+- Team Impostors can privately see their allies; Lone Wolves cannot.
+- Unaware Impostors receive the normal word without being told their hidden role.
+- Single-card lift/flip reveal animation.
+- Optional Elimination Mode for progressively removing players after majority votes.
+- See `docs/V1.6-SPEC.md` and `CHANGELOG-V1.7.md`.
