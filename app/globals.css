@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@500;700;900;1000&display=swap');
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: radial-gradient(ellipse at top, #24372f 0%, #101b17 52%, #0b1210 100%); color: #f7f4e9; font-family: Arial, Helvetica, sans-serif; }
@@ -37,3 +38,89 @@ input[type=checkbox], input[type=radio] { accent-color: #e9c66f; width: 17px; he
 .stat-card strong { display: block; margin-top: 6px; font-size: 1.25rem; }
 .timer-value { margin-top: 5px; font-size: 2rem; font-weight: 950; font-variant-numeric: tabular-nums; }
 @media (max-width: 390px) { .playing-card { min-height: 400px; } .card-name { font-size: 2rem; } }
+
+/* V1.4 card motion and supplied masked-Joker artwork */
+.playing-card { transform-origin: center bottom; }
+.playing-card-lift { animation: card-lift-away .48s cubic-bezier(.55,.05,.8,.45) forwards; pointer-events: none; }
+@keyframes card-lift-away { 0% { transform: translateY(0) rotate(0) scale(1); opacity: 1; } 55% { transform: translateY(-34vh) rotate(-4deg) scale(.98); opacity: 1; } 100% { transform: translateY(-115vh) rotate(-8deg) scale(.9); opacity: 0; } }
+.card-mark { height: 245px; width: 100%; padding: 0 12px; }
+.card-mark img { border-radius: 20px; }
+.reveal-card-face { width: 116px; height: 116px; margin: 0 auto 14px; overflow: hidden; border: 2px solid rgba(255,0,61,.75); border-radius: 24px; background: #08090d; box-shadow: 0 0 28px rgba(255,0,61,.25); }
+.reveal-card-face img { width: 100%; height: 100%; object-fit: contain; background: #090b10; }
+
+/* V1.5 COMIC-CON / COMIC BOOK THEME */
+:root { color-scheme: dark; }
+body {
+  background-color: #15131a;
+  background-image: radial-gradient(rgba(255,255,255,.10) 1.2px, transparent 1.2px), linear-gradient(135deg, rgba(239,35,60,.13), transparent 42%), linear-gradient(315deg, rgba(255,202,58,.10), transparent 50%);
+  background-size: 9px 9px, auto, auto;
+  color: #fff9e8;
+  font-family: 'Nunito', 'Arial Black', Impact, sans-serif;
+}
+header .text-lg, .section-title, h1, h2, .card-name, .role-title, .secret-word, .comic-burst-label, .comic-sticker {
+  font-family: 'Bangers', Impact, 'Arial Black', sans-serif;
+  letter-spacing: .045em;
+  text-shadow: 2px 2px 0 #111, 3px 3px 0 rgba(0,0,0,.45);
+}
+header .text-lg { font-size: 1.8rem; letter-spacing: .06em; }
+.panel {
+  border: 3px solid #09090d;
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(42,38,48,.97), rgba(23,22,30,.98));
+  box-shadow: 6px 7px 0 #09090d, 0 0 0 2px #f9c846 inset;
+}
+.section-title { color: #ffcf45; font-size: 1.65rem; }
+.eyebrow { color: #ffcf45; font-family: 'Bangers', Impact, sans-serif; font-size: .95rem; letter-spacing: .12em; }
+.muted { color: rgba(255,249,232,.72); }
+.field, .check-card, .option-row, .stat-card, .saved-chip {
+  border: 2px solid #08080b;
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 rgba(0,0,0,.7);
+}
+.field { background: #fff8e7; color: #17131b; font-weight: 800; }
+.field option { background: #fff8e7; color: #17131b; }
+.check-card, .option-row { background: #34303b; color: #fff9e8; }
+.check-card-active { background: #4b3425; border-color: #ffcf45; box-shadow: 3px 3px 0 #09090d, 0 0 0 2px #ffcf45 inset; }
+input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
+.primary-btn {
+  border: 3px solid #09090d;
+  border-radius: 8px;
+  background: #ffcf45;
+  color: #15121a;
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: 1.35rem;
+  letter-spacing: .06em;
+  box-shadow: 5px 6px 0 #09090d;
+}
+.primary-btn:active { transform: translate(3px,4px); box-shadow: 2px 2px 0 #09090d; }
+.secondary-btn, .add-btn { border: 2px solid #ffcf45; border-radius: 8px; color: #ffdf76; background: #27232c; box-shadow: 3px 3px 0 #09090d; }
+.playing-card {
+  border: 8px solid #08080b;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ef233c 0%, #b8092d 58%, #650d26 100%);
+  box-shadow: 8px 9px 0 #050507, 0 0 0 4px #ffcf45 inset;
+}
+.playing-card::before, .reveal-panel::before {
+  content: ' '; position: absolute; inset: 10px; pointer-events: none; opacity: .16;
+  background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 7px 7px;
+}
+.playing-card .card-name { font-size: 2.9rem; color: #fff; -webkit-text-stroke: 1px #09090d; }
+.card-hint { font-family: 'Bangers', Impact, sans-serif; font-size: 1.45rem; letter-spacing: .06em; }
+.reveal-panel {
+  position: relative; overflow: hidden;
+  border: 4px solid #09090d; border-radius: 14px;
+  background: linear-gradient(145deg,#27232e,#17151c);
+  box-shadow: 7px 8px 0 #09090d, 0 0 0 3px #ffcf45 inset;
+}
+.reveal-panel > * { position: relative; z-index: 1; }
+.reveal-panel .secret-word { color: #ffcf45; -webkit-text-stroke: .5px #09090d; }
+.stat-card { background: #302c36; }
+.comic-feature-panel { background: linear-gradient(135deg,#f7c843,#ed9d2b); color: #17131b; }
+.comic-feature-panel .muted { color: #342431; }
+.comic-feature-panel .section-title { color: #ed233f; text-shadow: 2px 2px 0 #fff, 4px 4px 0 #17131b; }
+.comic-feature-panel .option-row { background: #fff4d4; color: #17131b; }
+.comic-burst-label { color: #ed233f; font-size: 1.1rem; transform: rotate(-3deg); }
+.comic-sticker { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; padding: 8px; color: #fff; background: #ed233f; border: 3px solid #111; clip-path: polygon(50% 0%,61% 19%,82% 8%,82% 30%,100% 40%,83% 55%,96% 78%,69% 77%,57% 100%,43% 80%,18% 94%,21% 68%,0 55%,19% 39%,11% 16%,38% 22%); transform: rotate(9deg); font-size: 1.1rem; text-align: center; }
+@keyframes comic-pop { 0% { transform: scale(.7) rotate(-5deg); opacity: 0; } 70% { transform: scale(1.06) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+.reveal-panel { animation: comic-pop .45s cubic-bezier(.2,.8,.2,1) both; }
+@media (max-width: 390px) { header .text-lg { font-size: 1.5rem; } }

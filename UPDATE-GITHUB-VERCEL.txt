@@ -1,12 +1,10 @@
-SINO ANG IMPOSTOR? — VERSION 1.3.0 UPDATE
+SINO ANG IMPOSTOR? — VERSION 1.5.0
 
 1. Extract this ZIP.
-2. Open the sino-ang-impostor folder.
-3. Upload the CONTENTS of this folder to the existing GitHub repository:
-   https://github.com/roanonetop-png/sino-ang-impostor
-4. Replace existing files when GitHub reports a matching filename.
-5. Commit the changes to the main branch.
-6. Open the linked Vercel project and confirm a new deployment starts from the latest main commit.
-7. Wait for the deployment status to show Ready, then refresh the deployed website.
+2. Upload the CONTENTS of the sino-ang-impostor folder to the existing GitHub repository root.
+3. Replace matching files, including app/page.jsx and app/globals.css.
+4. Ensure public/joker-detective.png remains present.
+5. Commit to main and wait for Vercel deployment to finish.
+6. Hard refresh the deployed site after deployment.
 
-Do not create a new repository. Do not upload this ZIP as a single file.
+Random Words is an optional setup toggle and is OFF by default.
