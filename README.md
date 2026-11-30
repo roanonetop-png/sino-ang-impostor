@@ -39,3 +39,20 @@ Open http://localhost:3000.
 ## Updating the existing GitHub/Vercel deployment
 
 See `UPDATE-GITHUB-VERCEL.txt`. Upload the contents of this extracted folder to the repository root (not the enclosing folder), commit to `main`, and verify that Vercel deploys that exact commit.
+
+
+## Version 1.3 — Voting Room and multi-round gameplay
+
+- Dedicated Voting Room after every clue round.
+- Random first voter and sequential private voting.
+- Optional per-voter voting timer with final-five-second ticks and timeout alarm.
+- Skip button and timeout-as-skip behavior.
+- Vote tally and strict-majority rule; skips count toward the majority threshold.
+- No majority means no reveal or elimination; the next numbered round begins.
+- Suspenseful “SINO KAYA SIYA?” reveal before showing the accused player's role.
+- Final Guess for an accused impostor; multiple-impostor team win logic.
+- Clue timers pause during voting.
+- Original jester/trickster card-face illustration.
+- Round number and remaining-player count.
+
+See `docs/V1.3-VOTING-SPEC.md` for the detailed rules.
