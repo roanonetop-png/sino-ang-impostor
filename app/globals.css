@@ -1,5 +1,39 @@
 @import "tailwindcss";
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin: 0; background: #101b17; color: #f7f4e9; font-family: Arial, Helvetica, sans-serif; }
+body { margin: 0; background: radial-gradient(ellipse at top, #24372f 0%, #101b17 52%, #0b1210 100%); color: #f7f4e9; font-family: Arial, Helvetica, sans-serif; }
 button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .35; cursor: not-allowed; }
+.panel { border: 1px solid rgba(255,255,255,.12); border-radius: 24px; background: rgba(255,255,255,.055); padding: 20px; box-shadow: 0 18px 55px rgba(0,0,0,.16); }
+.section-title { font-size: 1.15rem; font-weight: 900; letter-spacing: -.02em; }
+.muted { color: rgba(247,244,233,.58); font-size: .82rem; }
+.eyebrow { color: #e9c66f; font-size: .65rem; font-weight: 900; letter-spacing: .2em; }
+.field { width: 100%; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; background: rgba(0,0,0,.24); color: #fff; padding: 12px 13px; outline: none; }
+.field:focus { border-color: #e9c66f; }
+.field option { background: #15231d; }
+.check-card, .option-row { display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 13px; padding: 12px; font-size: .88rem; }
+.check-card-active { border-color: #e9c66f; background: rgba(233,198,111,.11); }
+input[type=checkbox], input[type=radio] { accent-color: #e9c66f; width: 17px; height: 17px; }
+.add-btn, .secondary-btn { border: 1px solid rgba(233,198,111,.45); color: #f4d88d; border-radius: 12px; padding: 12px 15px; font-size: .78rem; font-weight: 900; }
+.add-btn { width: 100%; border-style: dashed; }
+.remove-btn { width: 38px; height: 42px; border-radius: 11px; background: rgba(255,255,255,.07); color: #fda4af; font-size: 1.5rem; }
+.saved-chip { border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 7px 11px; font-size: .75rem; }
+.primary-btn { border-radius: 14px; background: #e9c66f; color: #15251e; padding: 15px 18px; font-weight: 950; letter-spacing: .04em; box-shadow: 0 7px 0 #a98134; transition: transform .15s, box-shadow .15s; }
+.primary-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #a98134; }
+.playing-card { position: relative; display: flex; width: min(100%, 375px); min-height: 440px; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; border: 7px solid #ff003d; border-radius: 39px; background: #ff003d; color: white; box-shadow: 0 24px 60px rgba(0,0,0,.34); transition: transform .25s ease, box-shadow .25s ease; }
+.playing-card:active { transform: translateY(-7px) scale(.985); box-shadow: 0 34px 65px rgba(0,0,0,.4); }
+.card-mark { display: flex; align-items: center; justify-content: center; height: 205px; width: 100%; }
+.card-name { margin-top: 12px; font-size: 2.5rem; line-height: 1; font-weight: 950; }
+.card-hint { margin-top: 12px; font-size: 1.1rem; font-weight: 600; }
+.card-corner { position: absolute; top: 13px; left: 18px; font-size: 24px; }
+.card-corner.bottom { top: auto; left: auto; right: 18px; bottom: 13px; transform: rotate(180deg); }
+.reveal-panel { width: min(100%, 375px); animation: rise .48s cubic-bezier(.2,.8,.2,1) both; border: 1px solid rgba(233,198,111,.35); border-radius: 28px; background: linear-gradient(155deg,#1d392d,#0c1712); padding: 30px 24px; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,.35); }
+@keyframes rise { from { opacity: 0; transform: translateY(100px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.role-title { margin-top: 15px; font-size: clamp(1.8rem,7vw,2.4rem); font-weight: 1000; }
+.secret-label { margin-top: 24px; color: rgba(255,255,255,.55); font-size: .7rem; letter-spacing: .2em; }
+.secret-word { margin-top: 8px; font-size: clamp(2rem,9vw,3rem); font-weight: 1000; color: #fff; }
+.stat-card { border: 1px solid rgba(255,255,255,.1); border-radius: 15px; background: rgba(0,0,0,.2); padding: 14px; }
+.stat-card strong { display: block; margin-top: 6px; font-size: 1.25rem; }
+.timer-value { margin-top: 5px; font-size: 2rem; font-weight: 950; font-variant-numeric: tabular-nums; }
+@media (max-width: 390px) { .playing-card { min-height: 400px; } .card-name { font-size: 2rem; } }

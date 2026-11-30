@@ -35,3 +35,7 @@ Open http://localhost:3000.
 - Sound effects are generated with Web Audio; browsers may require a user interaction before audio playback.
 - The voting flow and multi-impostor elimination are still host-assisted and are not a complete secret electronic ballot system.
 - The app is a local prototype, not a tamper-proof multiplayer game.
+
+## Updating the existing GitHub/Vercel deployment
+
+See `UPDATE-GITHUB-VERCEL.txt`. Upload the contents of this extracted folder to the repository root (not the enclosing folder), commit to `main`, and verify that Vercel deploys that exact commit.
