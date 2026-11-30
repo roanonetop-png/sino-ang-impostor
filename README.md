@@ -1,13 +1,24 @@
-# Sino ang Impostor?
+# SINO ANG IMPOSTOR? — Version 1.2.0
 
-A Tagalog/English, mobile-first social deduction party game for 4–20 players sharing one device.
+A Filipino/English pass-the-phone social deduction party game prototype built with Next.js.
 
-## MVP decisions
-- Multiple impostors, configurable count
-- Impostor information: no clue, category clue, or decoy word
-- Final Guess mechanic
-- Tagalog / English toggle
-- Offline-first direction; no accounts or backend required for the first local prototype
+## Implemented in this build
+
+- Multi-select category checkboxes (Food, Animals, Places, Jobs, Objects, Filipino Culture, Sports)
+- Editable player name rows, add/remove player controls (4–20 players)
+- Save and load named player groups using browser localStorage
+- Adjustable number of impostors
+- Impostor information modes: no clue, category clue, decoy word
+- Single large playing card shown one player at a time
+- Masked detective-style silhouette on the card
+- Animated private role reveal and pass-to-next-player flow
+- Random first clue giver
+- Optional per-player timer (minimum 10 seconds)
+- Optional overall clue-round timer
+- Final-five-second ticking tone and timeout alarm tone (Web Audio)
+- Auto-skip toggle when a per-player timer expires
+- Tagalog / English interface toggle
+- Simple host-assisted Final Guess flow
 
 ## Run locally
 
@@ -18,23 +29,9 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Project structure
+## Notes and limitations
 
-```text
-app/          Next.js routes, layout, global styles
-components/   Reusable UI components (next step)
-data/        Bilingual word packs
-lib/          Game rules and role assignment
-public/       PWA manifest and static assets
-```
-
-## Important prototype limitations
-- This is a starter scaffold, not a production-ready release.
-- Browser-side randomization is suitable for a casual local prototype, not tamper-proof play.
-- The current discussion/final-guess screen is a simplified host-assisted flow. Full secret ballot, tie-breakers, elimination rounds, and precise multi-impostor victory rules are next implementation tasks.
-- Expand and review the bilingual word database before publishing.
-
-
-## Version 1.2 approved requirements
-
-See [`docs/V1.2-SPEC.md`](docs/V1.2-SPEC.md) for the approved single-card role reveal, random first clue giver, per-player and overall clue-round timers, final-five-second ticking, timeout alarm, and skip-not-eliminate behavior. These are development requirements, not a claim that all features are implemented yet.
+- Saved player groups are stored only in the current browser/device.
+- Sound effects are generated with Web Audio; browsers may require a user interaction before audio playback.
+- The voting flow and multi-impostor elimination are still host-assisted and are not a complete secret electronic ballot system.
+- The app is a local prototype, not a tamper-proof multiplayer game.
