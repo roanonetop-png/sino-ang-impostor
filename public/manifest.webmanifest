@@ -1,0 +1,9 @@
+{
+  "name": "Sino ang Impostor?",
+  "short_name": "Impostor",
+  "description": "Filipino party game",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101b17",
+  "theme_color": "#152c24"
+}
