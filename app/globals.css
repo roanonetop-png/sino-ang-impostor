@@ -182,7 +182,7 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
 .card-stage-revealed { animation:role-card-flip-in .62s cubic-bezier(.2,.8,.2,1) both; }
 .card-stage-closing { animation:role-card-flip-out .56s cubic-bezier(.2,.8,.2,1) both; }
 .card-front-hitarea { backface-visibility:hidden; }
-.card-secret-face { backface-visibility:hidden; transform:rotateY(180deg); }
+.card-secret-face { backface-visibility:visible; transform:none; }
 @keyframes role-card-flip-in {
   0% { transform:perspective(1200px) rotateY(0deg) translateY(0) scale(1); }
   45% { transform:perspective(1200px) rotateY(100deg) translateY(-24px) scale(1.04); }
@@ -204,6 +204,12 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
 
 .card-secret-face { animation:role-secret-face-in .38s ease-out both; }
 @keyframes role-secret-face-in {
-  from { opacity:0; transform:translateY(20px) rotateY(180deg) scale(.95); }
-  to { opacity:1; transform:translateY(0) rotateY(180deg) scale(1); }
+  from { opacity:0; transform:translateY(20px) scale(.95); }
+  to { opacity:1; transform:translateY(0) scale(1); }
 }
+
+/* V1.9 — hold-to-reveal card; parent card owns the flip, secret face stays readable */
+.card-stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.card-stage-revealed { transform-style:preserve-3d; }
+.card-secret-face { backface-visibility:visible !important; transform:none !important; }
+.card-front-hitarea { pointer-events:none; }

@@ -134,12 +134,6 @@ export default function Home() {
     setTurnIndex(v => v + 1); setPerRemaining(perSeconds);
   }
   useEffect(() => {
-    if (!revealed || stage !== 'cards' || revealClosing) return;
-    const id = setTimeout(() => setRevealClosing(true), 4500);
-    return () => clearTimeout(id);
-  }, [revealed, stage, index, revealClosing]);
-
-  useEffect(() => {
     if (!revealClosing) return;
     const id = setTimeout(() => {
       setRevealed(false);
@@ -310,16 +304,31 @@ export default function Home() {
 
       {stage === 'cards' && currentPlayer && <div className="flex flex-1 flex-col items-center justify-center gap-5 pb-8">
         <div className="text-center"><div className="eyebrow">SECRET ROLE DISTRIBUTION · {index + 1}/{players.length}</div><h2 className="mt-2 text-2xl font-extrabold">{currentPlayer.name}</h2><p className="muted mt-1">Iabot ang cellphone sa player na ito. Siguraduhing walang ibang nakakakita.</p></div>
-        <div className={`playing-card card-stage ${revealAnimating ? 'card-peek-animating' : ''} ${revealed ? 'card-stage-revealed' : ''} ${revealClosing ? 'card-stage-closing' : ''}`} role="group" aria-label="Private role card">
+        <div
+          className={`playing-card card-stage ${revealed ? 'card-stage-revealed' : ''} ${revealClosing ? 'card-stage-closing' : ''}`}
+          role="group"
+          aria-label="Private role card"
+          onPointerDown={(event) => {
+            if (stage !== 'cards' || revealed || revealClosing) return;
+            event.preventDefault();
+            try { event.currentTarget.setPointerCapture(event.pointerId); } catch {}
+            setRevealAutoClosed(false);
+            setRevealAnimating(false);
+            setRevealed(true);
+          }}
+          onPointerUp={() => { if (revealed && !revealClosing) setRevealClosing(true); }}
+          onPointerCancel={() => { if (revealed && !revealClosing) setRevealClosing(true); }}
+          onContextMenu={(event) => event.preventDefault()}
+        >
           <div className="card-corner">♠</div>
-          {!revealed ? <button className="card-front-hitarea" onClick={() => { if (revealAnimating) return; setRevealAutoClosed(false); setRevealAnimating(true); setTimeout(() => { setRevealed(true); setRevealAnimating(false); }, 520); }} aria-label="Reveal secret role">
+          {!revealed ? <div className="card-front-hitarea" aria-label="Hold to reveal secret role">
             <div className="card-mark"><DetectiveMark/></div><div className="card-name">{currentPlayer.name}</div><div className="card-hint">TAP TO REVEAL</div>
-          </button> : <div className="card-secret-face">
+          </div> : <div className="card-secret-face">
             <div className="reveal-card-face"><DetectiveMark/></div>
             <div className="eyebrow">PRIVATE · {currentPlayer.name}</div>
             {privateRole.role === 'impostor' && game.impostorAwareness !== 'unaware' ? <>
               <div className="role-title text-rose-300">IMPOSTOR KA!</div>
-              {game.impostorMode === 'category' && <><div className="secret-label">CLUE</div><div className="secret-word">{game.secretWord.category}</div></>}
+              {game.impostorMode === 'category' && <><div className="secret-label">YOUR CLUE</div><div className="secret-word">{game.secretWord.clue?.[language] || game.secretWord.category}</div></>}
               {game.impostorMode === 'decoy' && <><div className="secret-label">DECOY WORD</div><div className="secret-word">{game.secretWord.decoy[language]}</div></>}
               {game.impostorMode === 'none' && <p className="muted mt-3">Wala kang clue. Makinig nang mabuti!</p>}
               {game.impostorAlliance === 'team' && game.impostors.length > 1 && <div className="ally-list"><div className="secret-label">YOUR TEAM</div><div className="mt-2 flex flex-wrap justify-center gap-2">{game.impostors.filter(i => i !== index).map(i => <span className="ally-chip" key={i}>{players[i]?.name}</span>)}</div></div>}
@@ -334,7 +343,7 @@ export default function Home() {
           </div>}
           <div className="card-corner bottom">♠</div>
         </div>
-        {!revealed && !revealAutoClosed && <p className="muted text-xs">Pindutin ang card para i-flip at makita ang secret role.</p>}
+        {!revealed && !revealAutoClosed && <p className="muted text-xs">Pindutin at HAWAKAN ang card para makita ang role at word. Bitawan para awtomatikong bumalik.</p>}
         {!revealed && revealAutoClosed && <div className="w-full max-w-[375px] space-y-3 text-center">
           <p className="muted text-xs">Nakatago na ulit ang secret card. Iabot ang device sa susunod na player.</p>
           <button className="primary-btn w-full" onClick={() => { setRevealAutoClosed(false); if (index + 1 < players.length) setIndex(index + 1); else finishDistribution(); }}>{index + 1 < players.length ? 'SUSUNOD NA PLAYER →' : t.begin}</button>

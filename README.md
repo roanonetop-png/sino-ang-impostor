@@ -41,3 +41,10 @@ Push the project files to the existing GitHub repository and let Vercel deploy t
 - Secret role and word cards use a 3D flip reveal and automatically flip back after 4.5 seconds.
 - After the card flips back, the host can pass the device to the next player.
 - See `CHANGELOG-V1.8.md`.
+
+
+## Version 1.9.0 fixes
+- Role and word card now uses press-and-hold to reveal; release to flip back.
+- Fixed hidden back-face rendering caused by conflicting 3D transforms.
+- Fixed Impostor clue display to show the actual clue text rather than the category.
+See `CHANGELOG-V1.9.md`.
