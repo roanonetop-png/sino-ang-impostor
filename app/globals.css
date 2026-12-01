@@ -449,3 +449,25 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
  .bubble-six,.bubble-eight { max-width:34%; font-size:.5rem; }
 }
 @media (prefers-reduced-motion:reduce) { .party-draw-card,.party-mini-card { transition:none; } }
+
+
+/* V2.7 — comic home laugh lettering and supplied Barkada/Chaos artwork */
+.home-art-wrap { position:relative; }
+.home-laugh-text {
+  position:absolute; top:2%; right:3%; z-index:4;
+  color:#fff; font-family:'Bangers',Impact,'Arial Black',sans-serif;
+  font-size:clamp(2rem,8vw,4.4rem); letter-spacing:.1em;
+  -webkit-text-stroke:2px #08080b;
+  text-shadow:4px 4px 0 #ef233c, 7px 7px 0 #08080b;
+  transform:rotate(9deg); pointer-events:none;
+  animation:comic-laugh-pop 2.2s ease-in-out infinite;
+}
+@keyframes comic-laugh-pop {
+  0%,100% { transform:rotate(9deg) scale(1); }
+  50% { transform:rotate(5deg) scale(1.08); }
+}
+.party-comic-logo {
+  display:block; width:min(100%,560px); height:auto; margin:0 auto;
+  border:3px solid #08080b; border-radius:14px;
+  box-shadow:5px 6px 0 #08080b, 0 0 0 2px #ffcf45;
+}

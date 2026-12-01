@@ -184,4 +184,55 @@ export const wordPacks = {
     ]
   },
 
+
+  pinoy_celebrity: {
+    label: { fil: 'Pinoy Celebrities', en: 'Filipino Celebrities' }, icon: '🌟',
+    words: [
+      { fil: 'Vice Ganda', en: 'Vice Ganda', clue: { fil: 'Unkabogable', en: 'Unkabogable' }, decoy: { fil: 'Ion Perez', en: 'Ion Perez' } },
+      { fil: 'Anne Curtis', en: 'Anne Curtis', clue: { fil: 'It’s Showtime', en: 'It’s Showtime' }, decoy: { fil: 'Marian Rivera', en: 'Marian Rivera' } },
+      { fil: 'Alden Richards', en: 'Alden Richards', clue: { fil: 'Pambansang Bae', en: 'Pambansang Bae' }, decoy: { fil: 'Dingdong Dantes', en: 'Dingdong Dantes' } },
+      { fil: 'Kathryn Bernardo', en: 'Kathryn Bernardo', clue: { fil: 'Teen Queen', en: 'Teen Queen' }, decoy: { fil: 'Liza Soberano', en: 'Liza Soberano' } },
+      { fil: 'Coco Martin', en: 'Coco Martin', clue: { fil: 'Probinsyano', en: 'Probinsyano' }, decoy: { fil: 'Dennis Trillo', en: 'Dennis Trillo' } }
+    ]
+  },
+  kpop_idols: {
+    label: { fil: 'K-Pop Idols', en: 'K-Pop Idols' }, icon: '🎤',
+    words: [
+      { fil: 'Jungkook', en: 'Jungkook', clue: { fil: 'BTS', en: 'BTS' }, decoy: { fil: 'V', en: 'V' } },
+      { fil: 'Lisa', en: 'Lisa', clue: { fil: 'BLACKPINK', en: 'BLACKPINK' }, decoy: { fil: 'Jennie', en: 'Jennie' } },
+      { fil: 'IU', en: 'IU', clue: { fil: 'Soloist', en: 'Soloist' }, decoy: { fil: 'Taeyeon', en: 'Taeyeon' } },
+      { fil: 'G-Dragon', en: 'G-Dragon', clue: { fil: 'BIGBANG', en: 'BIGBANG' }, decoy: { fil: 'Taeyang', en: 'Taeyang' } },
+      { fil: 'Felix', en: 'Felix', clue: { fil: 'Stray Kids', en: 'Stray Kids' }, decoy: { fil: 'Hyunjin', en: 'Hyunjin' } }
+    ]
+  },
+  brands_logos: {
+    label: { fil: 'Brands at Logos', en: 'Brands & Logos' }, icon: '🏷️',
+    words: [
+      { fil: 'Nike', en: 'Nike', clue: { fil: 'Swoosh', en: 'Swoosh' }, decoy: { fil: 'Adidas', en: 'Adidas' } },
+      { fil: 'McDonald’s', en: 'McDonald’s', clue: { fil: 'Golden Arches', en: 'Golden Arches' }, decoy: { fil: 'Jollibee', en: 'Jollibee' } },
+      { fil: 'Apple', en: 'Apple', clue: { fil: 'Kagat', en: 'Bite' }, decoy: { fil: 'Samsung', en: 'Samsung' } },
+      { fil: 'Coca-Cola', en: 'Coca-Cola', clue: { fil: 'Pula', en: 'Red' }, decoy: { fil: 'Pepsi', en: 'Pepsi' } },
+      { fil: 'Toyota', en: 'Toyota', clue: { fil: 'Kotse', en: 'Cars' }, decoy: { fil: 'Honda', en: 'Honda' } }
+    ]
+  },
+  movies_tv: {
+    label: { fil: 'Movies at TV Shows', en: 'Movies & TV Shows' }, icon: '🎬',
+    words: [
+      { fil: 'Avengers: Endgame', en: 'Avengers: Endgame', clue: { fil: 'Thanos', en: 'Thanos' }, decoy: { fil: 'Infinity War', en: 'Infinity War' } },
+      { fil: 'Harry Potter', en: 'Harry Potter', clue: { fil: 'Hogwarts', en: 'Hogwarts' }, decoy: { fil: 'Percy Jackson', en: 'Percy Jackson' } },
+      { fil: 'Squid Game', en: 'Squid Game', clue: { fil: '456', en: '456' }, decoy: { fil: 'Alice in Borderland', en: 'Alice in Borderland' } },
+      { fil: 'Encanto', en: 'Encanto', clue: { fil: 'Mirabel', en: 'Mirabel' }, decoy: { fil: 'Coco', en: 'Coco' } },
+      { fil: 'One Piece', en: 'One Piece', clue: { fil: 'Luffy', en: 'Luffy' }, decoy: { fil: 'Naruto', en: 'Naruto' } }
+    ]
+  },
+  mythical_creatures: {
+    label: { fil: 'Mahiwagang Nilalang', en: 'Mythical Creatures' }, icon: '🐉',
+    words: [
+      { fil: 'Tikbalang', en: 'Tikbalang', clue: { fil: 'Kabayong anyo', en: 'Horse-like' }, decoy: { fil: 'Kapre', en: 'Kapre' } },
+      { fil: 'Aswang', en: 'Aswang', clue: { fil: 'Alamat', en: 'Folklore' }, decoy: { fil: 'Manananggal', en: 'Manananggal' } },
+      { fil: 'Dragon', en: 'Dragon', clue: { fil: 'Apoy', en: 'Fire' }, decoy: { fil: 'Phoenix', en: 'Phoenix' } },
+      { fil: 'Sirena', en: 'Mermaid', clue: { fil: 'Buntot', en: 'Tail' }, decoy: { fil: 'Siyokoy', en: 'Siyokoy' } },
+      { fil: 'Griffin', en: 'Griffin', clue: { fil: 'Agila at leon', en: 'Eagle and lion' }, decoy: { fil: 'Hippogriff', en: 'Hippogriff' } }
+    ]
+  },
 };

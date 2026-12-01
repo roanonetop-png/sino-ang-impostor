@@ -93,6 +93,7 @@ export default function Home() {
   const [drawCard, setDrawCard] = useState(null);
   const [drawRevealed, setDrawRevealed] = useState(false);
   const [drawChoice, setDrawChoice] = useState(false);
+  const [drawCountForPlayer, setDrawCountForPlayer] = useState(0);
   const [usedPrompts, setUsedPrompts] = useState([]);
 
 
@@ -117,8 +118,8 @@ export default function Home() {
     { type: 'truth', icon: '💬', title: 'TRUTH', detail: 'May tanong kang kailangang sagutin nang tapat.' },
     { type: 'dare', icon: '🎭', title: 'DARE', detail: 'May challenge kang kailangang gawin.' },
     { type: 'choose', icon: '🎯', title: 'IKAW ANG PIPILI', detail: 'Pumili ng TRUTH o DARE. Walang PASS sa pagpipiliang ito.' },
-    { type: 'sip1', icon: '🥤', title: 'SIP 1', detail: 'Isang maliit na sip ng inumin na pinili mo. Puwedeng tubig o soft drink.' },
-    { type: 'sip2', icon: '🥤', title: 'SIP 2', detail: 'Dalawang maliit na sip ng inumin na pinili mo. Puwedeng tubig o soft drink.' },
+    { type: 'sip1', icon: '🥤', title: 'SIP 1', detail: 'Adult-only party prompt. Tingnan ang age reminder bago magpatuloy.' },
+    { type: 'sip2', icon: '🥤', title: 'SIP 2', detail: 'Adult-only party prompt. Tingnan ang age reminder bago magpatuloy.' },
     { type: 'pass', icon: '🃏', title: 'PASS – MA MUNA!', detail: 'Special card! Sa pagkakataong ito, wala kang kailangang gawin.' }
   ];
   const truthPrompts = [
@@ -267,7 +268,7 @@ export default function Home() {
       remaining = bank;
     }
     const text = remaining[Math.floor(Math.random() * remaining.length)];
-    setUsedPrompts(old => [...old.filter(x => !x.startsWith(`${key}:`)), `${key}:${text}`]);
+    setUsedPrompts(old => [...old, `${key}:${text}`]);
     setPartyPrompt({ kind, text });
   }
   function rollPartyCard() {
@@ -290,16 +291,25 @@ export default function Home() {
     setDrawCard(null);
     setDrawRevealed(false);
     setDrawChoice(false);
+    setDrawCountForPlayer(0);
     setPartyPrompt(null);
     setStage('party-draw');
   }
   function drawForCurrentPlayer() {
-    const card = partyDrawDeck[Math.floor(Math.random() * partyDrawDeck.length)];
+    const available = partyDrawDeck.filter(card => card.type !== drawCard?.type);
+    const card = available[Math.floor(Math.random() * available.length)];
     setDrawCard(card);
     setDrawRevealed(true);
     setDrawChoice(card.type === 'choose');
+    setDrawCountForPlayer(count => count + 1);
     if (card.type === 'truth' || card.type === 'dare') pickPartyPrompt(card.type);
     else setPartyPrompt(null);
+  }
+  function redrawForCurrentPlayer() {
+    setDrawCard(null);
+    setDrawRevealed(false);
+    setDrawChoice(false);
+    setPartyPrompt(null);
   }
   function chooseDrawPrompt(kind) {
     setDrawChoice(false);
@@ -311,12 +321,12 @@ export default function Home() {
       setDrawCard(null);
       setDrawRevealed(false);
       setDrawChoice(false);
+      setDrawCountForPlayer(0);
       setPartyPrompt(null);
     } else {
-      setPartyReturnStage('game-over');
       setPartyRoll(null);
       setPartyPrompt(null);
-      setStage('party-tools');
+      setStage('party-rematch');
     }
   }
   function startGame() {
@@ -497,6 +507,7 @@ export default function Home() {
         <div className="home-art-wrap">
           <div className="eye-glow" aria-hidden="true"></div>
           <img src="/joker-detective.png" alt="Masked Impostor detective" className="home-art"/>
+          <div className="home-laugh-text" aria-label="HAHAHAHA">HAHAHAHA!</div>
         </div>
         <div className="home-actions">
           <button className="home-start-btn" onClick={() => setStage('setup')}><span>SIMULAN NA</span><span className="home-start-arrow" aria-hidden="true">➜</span></button>
@@ -608,6 +619,7 @@ export default function Home() {
       </section>}
       {stage === 'party-tools' && <section className="panel my-auto space-y-5 text-center">
         <div className="flex items-center justify-between"><div className="comic-burst-label">TROPANG MGA LASENGGERO 😂</div><button className="secondary-btn" onClick={() => setStage(partyReturnStage)}>← BALIK</button></div>
+        <img src="/chaos-barkada.png" alt="CHAOS and BARKADA comic burst artwork" className="party-comic-logo"/>
         <h1 className="section-title">🃏 BARKADA PARTY TOOLS</h1>
         <p className="muted text-sm">Pumili ng Truth o Dare, o bumunot ng random card. Sa IKAW ANG PIPILI, Truth o Dare lang ang pagpipilian—walang Pass button.</p>
         <div className="party-draw-mini">
@@ -625,12 +637,12 @@ export default function Home() {
         </div>}
         {partyRoll?.type === 'choose' && !partyPrompt && <div className="grid grid-cols-2 gap-3"><button className="secondary-btn py-4" onClick={() => rollTruthOrDare('truth')}>💬 TRUTH</button><button className="secondary-btn py-4" onClick={() => rollTruthOrDare('dare')}>🎭 DARE</button></div>}
         {partyPrompt && <div className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-5"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p><button className="secondary-btn mt-4 w-full" onClick={() => setPartyPrompt(null)}>TAPOS NA / NEXT</button></div>}
-        <div className="rounded-xl bg-white/5 p-3 text-left text-xs text-white/70">🥤 Ang SIP cards ay maliit na sip lamang; puwedeng tubig o soft drink. Para lamang sa legal-age adults ang anumang boluntaryong alcoholic drink. Walang forced shots o chugging.</div>
+        <div className="rounded-xl bg-white/5 p-3 text-left text-xs text-white/70">🔞 ALCOHOL IS FOR ADULTS ONLY. Kids must not participate in alcohol-related prompts. No specific drink is prescribed. Never force anyone to drink; safe non-alcoholic alternatives are always acceptable.</div>
       </section>}
 
       {stage === 'party-draw' && <section className="panel my-auto space-y-5 text-center">
         <div className="flex items-center justify-between gap-2"><div className="comic-burst-label">LOSING TEAM DRAW</div><div className="text-xs font-black text-amber-200">{drawIndex + 1} / {drawQueue.length}</div></div>
-        <div className="eyebrow">RANDOM DRAW ORDER · {finalResult === 'crew' ? 'IMPOSTOR TEAM' : 'CREW TEAM'}</div>
+        <div className="eyebrow">RANDOM DRAW ORDER · {finalResult === 'crew' ? 'IMPOSTOR TEAM' : 'CREW TEAM'} · BUNOT #{drawCountForPlayer}</div>
         <h1 className="section-title">{drawQueue[drawIndex]?.player?.name || 'PLAYER'}</h1>
         <p className="muted text-sm">Ikaw ang susunod na bubunot. Pindutin ang card para i-flip at makita ang consequence.</p>
         <div className="party-draw-scene">
@@ -644,9 +656,22 @@ export default function Home() {
         {!drawRevealed && <button className="primary-btn w-full" onClick={drawForCurrentPlayer}>🃏 BUNOT NG CARD</button>}
         {drawRevealed && drawCard?.type === 'choose' && drawChoice && <div className="space-y-3"><p className="font-bold text-amber-200">IKAW ANG PIPILI — pumili at gawin ang napili!</p><div className="grid grid-cols-2 gap-3"><button className="secondary-btn py-4" onClick={() => chooseDrawPrompt('truth')}>💬 TRUTH</button><button className="secondary-btn py-4" onClick={() => chooseDrawPrompt('dare')}>🎭 DARE</button></div></div>}
         {drawRevealed && drawCard?.type === 'choose' && partyPrompt && <div className="rounded-2xl border border-amber-300/40 bg-black/25 p-4"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p></div>}
-        {drawRevealed && drawCard && drawCard.type !== 'choose' && <div className="rounded-2xl border border-amber-300/40 bg-black/25 p-4"><div className="text-xl font-black text-amber-200">{drawCard.title}</div>{partyPrompt && <><div className="comic-burst-label mt-3">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p></>}{(drawCard.type === 'sip1' || drawCard.type === 'sip2') && <p className="mt-2 text-sm">Puwedeng tubig o soft drink. Walang kailangang uminom ng alak.</p>}{drawCard.type === 'pass' && <p className="mt-2 text-lg font-black">PASS – MA MUNA! 😎</p>}</div>}
-        {drawRevealed && (!drawChoice || partyPrompt) && <button className="primary-btn w-full" onClick={nextDrawPlayer}>{drawIndex + 1 < drawQueue.length ? 'TAPOS NA — NEXT PLAYER →' : 'TAPOS NA ANG BUNUTAN →'}</button>}
-        <p className="muted text-xs">Random ang pagkakasunod-sunod. Bawat player sa natalong team ay may sariling bunutan.</p>
+        {drawRevealed && drawCard && drawCard.type !== 'choose' && <div className="rounded-2xl border border-amber-300/40 bg-black/25 p-4"><div className="text-xl font-black text-amber-200">{drawCard.title}</div>{partyPrompt && <><div className="comic-burst-label mt-3">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p></>}{(drawCard.type === 'sip1' || drawCard.type === 'sip2') && <p className="mt-2 text-sm">🔞 Adults only. Kids must not participate in alcohol-related prompts. Walang kailangang uminom ng alak.</p>}{drawCard.type === 'pass' && <p className="mt-2 text-lg font-black">PASS – MA MUNA! 😎</p>}</div>}
+        {drawRevealed && (!drawChoice || partyPrompt) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button className="secondary-btn w-full" onClick={redrawForCurrentPlayer}>🃏 BUNOT ULIT · FLIP AGAIN</button>
+          <button className="primary-btn w-full" onClick={nextDrawPlayer}>{drawIndex + 1 < drawQueue.length ? 'TAPOS NA — NEXT PLAYER →' : 'TAPOS NA ANG BUNUTAN →'}</button>
+        </div>}
+        <p className="muted text-xs">Bawat bagong bunot ay panibagong 3D card flip. Random ang player order; bawat player ay maaaring bumunot muli bago ipasa ang turn.</p>
+        <p className="rounded-xl bg-amber-300/10 p-3 text-left text-xs text-amber-100">🔞 ALCOHOL IS FOR ADULTS ONLY. Kids must not participate in alcohol-related prompts. No one is required to consume alcohol; choose a safe non-alcoholic alternative or skip the alcohol element.</p>
+      </section>}
+
+      {stage === 'party-rematch' && <section className="panel my-auto space-y-5 text-center">
+        <div className="comic-burst-label">MISSION COMPLETE!</div>
+        <div className="text-6xl">💥🃏💥</div>
+        <h1 className="section-title">TARA LARO PA!</h1>
+        <p className="muted">Tapos na ang bunutan ng lahat ng players. Handa na ba kayong bumawi sa susunod na laro?</p>
+        <button className="primary-btn w-full" onClick={() => { setPartyMode(true); setStage('setup'); setGame(null); setFinalResult(null); setDrawQueue([]); setDrawIndex(0); setDrawCard(null); setDrawRevealed(false); setDrawCountForPlayer(0); }}>🔥 TARA LARO PA!</button>
+        <button className="secondary-btn w-full" onClick={() => setStage('home')}>🏠 HOME</button>
       </section>}
 
       {stage === 'cards' && currentPlayer && <div className="flex flex-1 flex-col items-center justify-center gap-5 pb-8">
@@ -727,7 +752,7 @@ export default function Home() {
           <button onClick={() => alert('Rate App will be available after app-store release.')} className="underline">Rate App · Soon</button>
           <button onClick={() => alert('Restore Purchases is not available because this version has no in-app purchases.')} className="underline">Restore Purchases · Soon</button>
         </div>
-        <div className="text-[10px] tracking-widest text-white/30">SINO ANG IMPOSTOR? · VERSION 2.4.0</div>
+        <div className="text-[10px] tracking-widest text-white/30">SINO ANG IMPOSTOR? · VERSION 2.7.0</div>
       </footer>
     </div>
   </main>;

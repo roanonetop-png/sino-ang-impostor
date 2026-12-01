@@ -86,10 +86,26 @@ Adds JANG FAMILY attribution, draft Privacy Policy and Terms of Use, future Rate
 Barkada Special now opens Party Tools directly after a completed game when enabled. The safe dice outcome is labelled “LIGTAS KA!”, Light / Chill and Barkada / Mas Makulit use different Truth and Dare prompts, and comic burst labels are sized to remain legible on mobile. Alcohol-related prompts are voluntary and for legal-age adults only.
 
 
-## Version 2.5.0 — Expanded Categories
+## Version 2.5.0 — Expanded Categories (historical)
 
-The word bank now includes 14 selectable categories with individual icons: Food, Animals, Places, Profession, Objects, Filipino Culture, Sports, American Superheroes, Filipino Superheroes, Filipino Vloggers, School, Anime, Cartoons, and Emotions. Players can select multiple categories or enable Random Category. The new word packs include Filipino and English words, clues, and decoys.
+The word bank then included 14 selectable categories with individual icons: Food, Animals, Places, Profession, Objects, Filipino Culture, Sports, American Superheroes, Filipino Superheroes, Filipino Vloggers, School, Anime, Cartoons, and Emotions. Players can select multiple categories or enable Random Category. The new word packs include Filipino and English words, clues, and decoys.
 
-## Latest update — Version 2.6.0
+## Version 2.6.0 — Barkada Card Draw (historical)
 
 See `CHANGELOG-V2.6.md` for the Barkada Card Draw update. The post-game draw is assigned to the losing team, with a randomized draw order. Party cards include Truth, Dare, Ikaw ang Pipili (Truth or Dare only), Sip 1, Sip 2, and Pass – Ma Muna.
+
+
+## Version 2.7.0
+
+See `CHANGELOG-V2.7.md` for the Comic Party Update, additional categories, prompt anti-repeat fix, repeatable 3D card draws, and TARA LARO PA rematch screen. Online multiplayer remains planned.
+
+
+## Current release — Version 2.7.0
+- 19 selectable categories, each with an icon and bilingual words, clues, and decoys.
+- Additional categories: Filipino Celebrities, K-Pop Idols, Brands & Logos, Movies & TV Shows, and Mythical Creatures.
+- Truth and Dare prompt banks contain 30 prompts for each type in each intensity (120 prompts total). A prompt is not repeated until its bank is exhausted.
+- After revealing a Barkada card, the same player can choose BUNOT ULIT to reset the card and perform another 3D flip, or pass to the next randomly ordered losing-team player.
+- After the final losing-team draw, the TARA LARO PA! rematch screen appears.
+- Alcohol reminder: adults only; children must not participate in alcohol-related prompts. No specific drink is prescribed and no one is forced to drink.
+- The supplied CHAOS / BARKADA comic artwork is used in Party Tools, and the masked detective has a non-speech HAHAHA! comic text effect on Home.
+- Online multiplayer remains a future milestone and is not implemented in this release.
