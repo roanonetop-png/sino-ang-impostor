@@ -73,4 +73,5 @@ export const wordPacks = {
       { fil: 'Arnis', en: 'Arnis', clue: { fil: 'Pilipinas', en: 'Philippines' }, decoy: { fil: 'Kendo', en: 'Kendo' } },
       { fil: 'Sepak Takraw', en: 'Sepak Takraw', clue: { fil: 'Sipa', en: 'Kick' }, decoy: { fil: 'Volleyball', en: 'Volleyball' } },
       { fil: 'Sikaran', en: 'Sikaran martial art', clue: { fil: 'Sipa', en: 'Kicking' }, decoy: { fil: 'Taekwondo', en: 'Taekwondo' } }
-    ]
+    ]  }
+};

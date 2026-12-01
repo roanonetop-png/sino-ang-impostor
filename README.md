@@ -71,3 +71,7 @@ See `CHANGELOG-V2.2.md`.
 - Added Random Category and Random / Easy / Hard word difficulty selection, with hard-word entries represented across all starter categories.
 - Online multiplayer is marked Coming Soon and is not active in this local pass-and-play release.
 See `CHANGELOG-V2.3.md`.
+
+
+## Version 2.3.1 — Build Fix
+Fixed missing closing braces in `data/words.js` that caused Vercel's `Unexpected eof` compilation error. See `CHANGELOG-V2.3.1.md`.
