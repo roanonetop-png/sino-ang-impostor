@@ -1,9 +1,17 @@
 {
   "name": "Sino ang Impostor?",
   "short_name": "Impostor",
-  "description": "Filipino party game",
+  "description": "Filipino comic-style social deduction party game",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#101b17",
-  "theme_color": "#152c24"
+  "background_color": "#15131a",
+  "theme_color": "#ef233c",
+  "icons": [
+    {
+      "src": "/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

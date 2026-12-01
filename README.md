@@ -33,3 +33,11 @@ Push the project files to the existing GitHub repository and let Vercel deploy t
 - Single-card lift/flip reveal animation.
 - Optional Elimination Mode for progressively removing players after majority votes.
 - See `docs/V1.6-SPEC.md` and `CHANGELOG-V1.7.md`.
+
+
+## Version 1.8.0 — Branding and Flip Cards
+- Home screen uses the masked detective artwork with a single **SIMULAN NA →** button.
+- The same artwork is configured as the app icon / PWA icon.
+- Secret role and word cards use a 3D flip reveal and automatically flip back after 4.5 seconds.
+- After the card flips back, the host can pass the device to the next player.
+- See `CHANGELOG-V1.8.md`.

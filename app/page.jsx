@@ -53,10 +53,12 @@ export default function Home() {
   const [soundOn, setSoundOn] = useState(true);
   const [autoSkip, setAutoSkip] = useState(true);
   const [game, setGame] = useState(null);
-  const [stage, setStage] = useState('setup');
+  const [stage, setStage] = useState('home');
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [revealAnimating, setRevealAnimating] = useState(false);
+  const [revealAutoClosed, setRevealAutoClosed] = useState(false);
+  const [revealClosing, setRevealClosing] = useState(false);
   const [firstPlayer, setFirstPlayer] = useState(0);
   const [turnOrder, setTurnOrder] = useState([]);
   const [turnIndex, setTurnIndex] = useState(0);
@@ -115,7 +117,7 @@ export default function Home() {
       impostorAlliance: clean.length > 0 && impostorCount >= 2 && impostorAwareness === 'aware' ? impostorAlliance : 'lone',
       eliminationMode
     });
-    setIndex(0); setRevealed(false); setStage('cards'); setFinalResult(null); setFinalGuess(''); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null);
+    setIndex(0); setRevealed(false); setRevealAutoClosed(false); setRevealClosing(false); setStage('cards'); setFinalResult(null); setFinalGuess(''); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null);
   }
   function finishDistribution() {
     const alive = players.map((p, i) => ({ p, i })).filter(x => !eliminated.includes(x.i)).map(x => x.i);
@@ -131,6 +133,23 @@ export default function Home() {
     if (turnIndex + 1 >= turnOrder.length) { prepareVotingRoom(); return; }
     setTurnIndex(v => v + 1); setPerRemaining(perSeconds);
   }
+  useEffect(() => {
+    if (!revealed || stage !== 'cards' || revealClosing) return;
+    const id = setTimeout(() => setRevealClosing(true), 4500);
+    return () => clearTimeout(id);
+  }, [revealed, stage, index, revealClosing]);
+
+  useEffect(() => {
+    if (!revealClosing) return;
+    const id = setTimeout(() => {
+      setRevealed(false);
+      setRevealClosing(false);
+      setRevealAnimating(false);
+      setRevealAutoClosed(true);
+    }, 560);
+    return () => clearTimeout(id);
+  }, [revealClosing]);
+
   useEffect(() => {
     if (stage !== 'clues' || (!perTimerOn && !roundTimerOn)) return;
     const id = setInterval(() => {
@@ -221,14 +240,23 @@ export default function Home() {
     if (impostorsAlive >= crewAlive) { setFinalResult('impostor'); setStage('game-over'); return; }
     nextClueRound();
   }
-  function reset() { setGame(null); setStage('setup'); setRevealed(false); setIndex(0); setTimeoutNotice(false); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null); }
+  function reset() { setGame(null); setStage('home'); setRevealed(false); setRevealAutoClosed(false); setIndex(0); setTimeoutNotice(false); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null); }
 
   return <main className="min-h-screen px-4 py-5 sm:px-6">
     <div className="mx-auto flex min-h-[calc(100vh-40px)] w-full max-w-xl flex-col">
-      <header className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-600"><span className="text-xl">🎭</span></div><div><div className="text-lg font-extrabold tracking-tight">SINO ANG IMPOSTOR?</div><div className="text-[10px] tracking-[.22em] text-amber-200">HULAAN · MAGKUNWARI · MANALO</div></div></div>
+      {stage !== 'home' && <header className="mb-6 flex items-center justify-between">
+        <div className="flex items-center gap-3"><div className="app-brand-mark"><img src="/app-icon.png" alt="Sino ang Impostor app icon"/></div><div><div className="text-lg font-extrabold tracking-tight">SINO ANG IMPOSTOR?</div><div className="text-[10px] tracking-[.22em] text-amber-200">HULAAN · MAGKUNWARI · MANALO</div></div></div>
         <button className="rounded-full border border-white/20 px-3 py-2 text-xs font-bold" onClick={() => setLanguage(language === 'fil' ? 'en' : 'fil')}>{language === 'fil' ? 'EN' : 'TL'}</button>
-      </header>
+      </header>}
+
+      {stage === 'home' && <section className="home-screen">
+        <div className="home-art-wrap">
+          <img src="/joker-detective.png" alt="Sino ang Impostor masked detective logo" className="home-art"/>
+        </div>
+        <button className="home-start-btn" onClick={() => setStage('setup')}>
+          <span>SIMULAN NA</span><span className="home-start-arrow" aria-hidden="true">➜</span>
+        </button>
+      </section>}
 
       {stage === 'setup' && <div className="space-y-5 pb-8">
         <section className="panel space-y-4"><div><h1 className="section-title">{t.categories}</h1><p className="muted">Puwedeng pumili ng higit sa isang category.</p></div>
@@ -282,9 +310,9 @@ export default function Home() {
 
       {stage === 'cards' && currentPlayer && <div className="flex flex-1 flex-col items-center justify-center gap-5 pb-8">
         <div className="text-center"><div className="eyebrow">SECRET ROLE DISTRIBUTION · {index + 1}/{players.length}</div><h2 className="mt-2 text-2xl font-extrabold">{currentPlayer.name}</h2><p className="muted mt-1">Iabot ang cellphone sa player na ito. Siguraduhing walang ibang nakakakita.</p></div>
-        <div className={`playing-card card-stage ${revealAnimating ? 'card-peek-animating' : ''} ${revealed ? 'card-stage-revealed' : ''}`} role="group" aria-label="Private role card">
+        <div className={`playing-card card-stage ${revealAnimating ? 'card-peek-animating' : ''} ${revealed ? 'card-stage-revealed' : ''} ${revealClosing ? 'card-stage-closing' : ''}`} role="group" aria-label="Private role card">
           <div className="card-corner">♠</div>
-          {!revealed ? <button className="card-front-hitarea" onClick={() => { if (revealAnimating) return; setRevealAnimating(true); setTimeout(() => { setRevealed(true); setRevealAnimating(false); }, 720); }} aria-label="Reveal secret role">
+          {!revealed ? <button className="card-front-hitarea" onClick={() => { if (revealAnimating) return; setRevealAutoClosed(false); setRevealAnimating(true); setTimeout(() => { setRevealed(true); setRevealAnimating(false); }, 520); }} aria-label="Reveal secret role">
             <div className="card-mark"><DetectiveMark/></div><div className="card-name">{currentPlayer.name}</div><div className="card-hint">TAP TO REVEAL</div>
           </button> : <div className="card-secret-face">
             <div className="reveal-card-face"><DetectiveMark/></div>
@@ -302,11 +330,15 @@ export default function Home() {
               {game.impostorAwareness === 'unaware' && privateRole.role === 'impostor' && <p className="muted mt-3 text-xs">Magbigay ng clue gaya ng normal na player. Hindi ipinapakita ang iyong hidden role.</p>}
             </>}
             <p className="muted mt-4 text-xs">Huwag ipakita ang screen sa ibang players.</p>
-            <button className="primary-btn mt-4 w-full" onClick={() => { setRevealed(false); setRevealAnimating(false); if (index + 1 < players.length) setIndex(index + 1); else finishDistribution(); }}>{index + 1 < players.length ? 'ITAGO AT IPASA' : t.begin}</button>
+            <button className="secondary-btn mt-4 w-full" onClick={() => setRevealClosing(true)}>ITAGO ANG CARD</button>
           </div>}
           <div className="card-corner bottom">♠</div>
         </div>
-        {!revealed && <p className="muted text-xs">Pindutin ang card para umangat at mabuksan ang secret role.</p>}
+        {!revealed && !revealAutoClosed && <p className="muted text-xs">Pindutin ang card para i-flip at makita ang secret role.</p>}
+        {!revealed && revealAutoClosed && <div className="w-full max-w-[375px] space-y-3 text-center">
+          <p className="muted text-xs">Nakatago na ulit ang secret card. Iabot ang device sa susunod na player.</p>
+          <button className="primary-btn w-full" onClick={() => { setRevealAutoClosed(false); if (index + 1 < players.length) setIndex(index + 1); else finishDistribution(); }}>{index + 1 < players.length ? 'SUSUNOD NA PLAYER →' : t.begin}</button>
+        </div>}
       </div>}
 
       {stage === 'round-ready' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ALL PLAYERS HAVE SEEN THEIR ROLE · {randomWordsOn ? 'RANDOM WORDS ON' : 'CLASSIC WORD'}</div><h2 className="section-title">{t.discussion}</h2><div className="rounded-2xl bg-rose-600 p-5 text-white"><div className="text-sm opacity-80">{t.first}</div><div className="mt-2 text-3xl font-black">{players[firstPlayer]?.name}</div><div className="mt-1 text-xs">Randomly selected</div></div><div className="grid grid-cols-2 gap-3 text-left"><div className="stat-card"><div className="muted text-xs">Per player</div><strong>{perTimerOn ? formatTime(perSeconds) : t.noTimer}</strong></div><div className="stat-card"><div className="muted text-xs">Whole round</div><strong>{roundTimerOn ? formatTime(roundSeconds) : t.noTimer}</strong></div></div><button className="primary-btn w-full" onClick={beginRound}>{t.begin}</button></div>}

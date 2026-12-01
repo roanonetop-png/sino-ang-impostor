@@ -8,3 +8,10 @@ SINO ANG IMPOSTOR? — VERSION 1.5.0
 6. Hard refresh the deployed site after deployment.
 
 Random Words is an optional setup toggle and is OFF by default.
+
+
+VERSION 1.8 UPDATE
+- Replace the existing project files with this package.
+- Ensure public/joker-detective.png and public/app-icon.png are uploaded.
+- Ensure public/manifest.webmanifest and app/layout.jsx are replaced.
+- Commit to the main branch and wait for the Vercel deployment to finish.
