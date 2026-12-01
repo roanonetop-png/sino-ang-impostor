@@ -89,3 +89,7 @@ Barkada Special now opens Party Tools directly after a completed game when enabl
 ## Version 2.5.0 — Expanded Categories
 
 The word bank now includes 14 selectable categories with individual icons: Food, Animals, Places, Profession, Objects, Filipino Culture, Sports, American Superheroes, Filipino Superheroes, Filipino Vloggers, School, Anime, Cartoons, and Emotions. Players can select multiple categories or enable Random Category. The new word packs include Filipino and English words, clues, and decoys.
+
+## Latest update — Version 2.6.0
+
+See `CHANGELOG-V2.6.md` for the Barkada Card Draw update. The post-game draw is assigned to the losing team, with a randomized draw order. Party cards include Truth, Dare, Ikaw ang Pipili (Truth or Dare only), Sip 1, Sip 2, and Pass – Ma Muna.

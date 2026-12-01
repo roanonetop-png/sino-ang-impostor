@@ -1,17 +1,25 @@
-SINO ANG IMPOSTOR? — VERSION 2.5.0
+SINO ANG IMPOSTOR? — VERSION 2.6.0
 
 1. Extract this ZIP.
-2. Upload the CONTENTS of the sino-ang-impostor folder to the root of the existing GitHub repository.
-3. Replace matching files, especially data/words.js, app/page.jsx, app/globals.css, package.json, README.md, and the changelog.
-4. Keep the existing public assets, including public/joker-detective.png and the app icons.
-5. Commit the changes to the main branch.
-6. Wait for Vercel to deploy, then refresh the app.
+2. Open the sino-ang-impostor folder.
+3. Upload the CONTENTS of that folder to the root of the existing GitHub repository.
+4. Replace matching files, especially app/page.jsx, app/globals.css, README.md, UPDATE-GITHUB-VERCEL.txt, and the new CHANGELOG-V2.6.md.
+5. Keep all existing public assets, including public/joker-detective.png and the app icons.
+6. Commit the changes to the main branch.
+7. Wait for Vercel to deploy, then refresh the app. If the old screen remains, hard-refresh or clear the site cache.
 
-VERSION 2.5.0 CHANGES
-- Added American Superheroes, Filipino Superheroes, Filipino Vloggers, School, Anime, Cartoons, and Emotions.
-- Expanded the existing Profession category instead of creating a duplicate profession category.
-- Every category now has its own emoji icon in the comic-style category picker.
-- Multi-select and Random Category include all 14 categories.
-- New words include bilingual word, clue, and decoy values.
+VERSION 2.6.0 CHANGES
+- Replaced the dice party mechanic with a comic-style 3D flip card deck.
+- When Crewmates win, all Impostors draw; when Impostors win, all Crewmates draw.
+- The losing team's draw order is randomized, and every player on that team gets one draw.
+- Added TRUTH, DARE, IKAW ANG PIPILI, SIP 1, SIP 2, and PASS – MA MUNA! cards.
+- IKAW ANG PIPILI only offers Truth or Dare; it does not show a Pass choice.
+- Added 30 prompts each for Light / Chill Truth and Dare, plus 30 each for Barkada / Mas Makulit Truth and Dare.
+- Prompt selection avoids repeats within the same intensity and prompt type until its list is exhausted.
+- Added small-sip cards with water / soft-drink alternatives; no forced shots or chugging.
+- Added five more comic speech bubbles to the home screen and corrected the background word to IMPOSTOR.
+- Existing 14 word categories and core game mechanics are retained.
 
-Validation note: The word-bank module was parsed and checked for all 14 category icons and 106 complete bilingual word/clue/decoy entries. A full Next.js production build could not be run in this environment because npm dependencies could not be downloaded.
+VALIDATION
+- JSX / JavaScript syntax parsed successfully using the installed TypeScript transpiler.
+- Full Next.js production build was not run because npm dependencies could not be installed in this environment.

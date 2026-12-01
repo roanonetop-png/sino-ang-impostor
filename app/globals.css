@@ -412,3 +412,40 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
 .category-check-card:has(input:checked) .category-checkmark { background:#ffcf45; color:#15131a; border-color:#ffcf45; }
 .category-check-card:has(input:focus-visible) { outline:3px solid #fff; outline-offset:2px; }
 @media (max-width:360px) { .category-check-card { gap:7px; padding:10px 7px; } .category-icon { flex-basis:29px; width:29px; height:29px; font-size:1.15rem; } .category-name { font-size:.92rem; } }
+
+/* V2.6 — comic party-card deck with a physical 3D flip */
+.party-draw-scene { perspective:1100px; width:min(82vw,330px); height:460px; margin:0 auto; }
+.party-draw-card { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform .85s cubic-bezier(.2,.75,.2,1); }
+.party-draw-card-revealed { transform:rotateY(180deg); }
+.party-draw-card-inner { position:absolute; inset:0; transform-style:preserve-3d; }
+.party-draw-face { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:24px 18px; border:7px solid #ffd02e; border-radius:22px; background:radial-gradient(circle at 50% 40%,#403044,#151019 70%); color:#fff; box-shadow:9px 11px 0 #050507, inset 0 0 0 3px #0a090d; backface-visibility:hidden; -webkit-backface-visibility:hidden; overflow:hidden; }
+.party-draw-face:before { content:""; position:absolute; inset:10px; border:2px dashed rgba(255,210,48,.45); border-radius:12px; pointer-events:none; }
+.party-draw-front { background:repeating-linear-gradient(135deg,#21131f 0 12px,#2e1424 12px 24px); }
+.party-draw-back { transform:rotateY(180deg); background:radial-gradient(circle at 50% 35%,#5a1832,#180d19 72%); }
+.party-card-suit,.party-card-footer { position:relative; z-index:1; color:#ffd34d; font-size:.7rem; font-weight:1000; letter-spacing:.18em; text-align:center; }
+.party-card-logo { position:relative; z-index:1; display:grid; place-items:center; width:112px; height:112px; border:3px solid #ffcf45; border-radius:50%; background:#09090d; box-shadow:0 0 25px rgba(255,0,45,.45); font-size:4rem; }
+.party-card-word { position:relative; z-index:1; color:#fff; font-family:'Bangers',Impact,sans-serif; font-size:clamp(2rem,9vw,2.7rem); letter-spacing:.06em; line-height:.95; text-align:center; text-shadow:3px 4px 0 #a90023; overflow-wrap:anywhere; }
+.party-card-footer { max-width:100%; letter-spacing:.06em; line-height:1.35; }
+.party-draw-mini { perspective:900px; width:150px; height:190px; margin:0 auto; }
+.party-mini-card { width:100%; height:100%; transition:transform .75s cubic-bezier(.2,.75,.2,1); transform-style:preserve-3d; }
+.party-mini-revealed { transform:rotateY(180deg); }
+.party-mini-card-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; }
+.party-mini-front,.party-mini-back { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly; padding:12px; border:5px solid #ffd02e; border-radius:15px; color:#fff; background:linear-gradient(145deg,#391225,#100d16); box-shadow:5px 6px 0 #050507; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.party-mini-back { transform:rotateY(180deg); background:linear-gradient(145deg,#64132b,#160d19); }
+.party-mini-front b,.party-mini-back b { font-family:'Bangers',Impact,sans-serif; color:#ffd34d; font-size:1.25rem; text-align:center; }
+.party-mini-front small,.party-mini-back small { color:#eee; font-size:.65rem; line-height:1.25; text-align:center; }
+.comic-bubble-back { z-index:1; opacity:.9; background:#ffcf45; }
+.comic-bubble-back:after { background:#ffcf45; }
+.bubble-four { right:4%; top:19%; transform:rotate(7deg); }
+.bubble-five { left:2%; top:43%; transform:rotate(-7deg); }
+.bubble-six { right:2%; top:55%; transform:rotate(5deg); }
+.bubble-seven { left:4%; top:69%; transform:rotate(-4deg); }
+.bubble-eight { right:4%; top:76%; transform:rotate(6deg); }
+@media (max-width:480px) {
+ .party-draw-scene { height:420px; width:min(78vw,300px); }
+ .party-draw-face { padding:20px 14px; }
+ .party-card-logo { width:96px; height:96px; font-size:3.4rem; }
+ .bubble-five,.bubble-seven { max-width:34%; font-size:.5rem; }
+ .bubble-six,.bubble-eight { max-width:34%; font-size:.5rem; }
+}
+@media (prefers-reduced-motion:reduce) { .party-draw-card,.party-mini-card { transition:none; } }

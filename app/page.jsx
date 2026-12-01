@@ -8,7 +8,7 @@ const TIMER_OPTIONS = [10, 15, 20, 30, 45, 60, 120, 180, 300];
 const HARD_WORDS = new Set(['Tarsier', 'Buwaya', 'Bayanihan', 'Arnis', 'Paliparan', 'Sinigang', 'Kalabaw', 'KBL', 'Pochero', 'Dugong', 'Pangolin', 'Talampas', 'Tangway', 'Entomologo', 'Kartograpo', 'Almires', 'Kudkuran', 'Pahiyas', 'Harana', 'Sepak Takraw', 'Sikaran']);
 const translations = {
   fil: { title: 'SINO ANG IMPOSTOR?', tagline: 'HULAAN. MAGKUNWARI. MANALO.', categories: 'Pumili ng mga kategorya', players: 'Mga Player', add: '+ ADD PLAYER', save: 'SAVE PLAYERS', load: 'Saved Players', groupName: 'Pangalan ng grupo', start: 'SIMULAN ANG LARO', impostors: 'Bilang ng Impostors', info: 'Imp​​ostor information', none: 'Walang clue', clue: 'Category clue', decoy: 'Decoy word', timers: 'Mga Timer', per: 'Timer bawat player', round: 'Timer ng buong clue round', seconds: 'segundo', minutes: 'minuto', noTimer: 'Walang timer', sound: 'Sound effects', autoSkip: 'Auto-skip kapag naubos ang oras', tap: 'PINDUTIN PARA I-REVEAL', hide: 'ITAGO AT IPASA', next: 'SUSUNOD NA PLAYER', discussion: 'CLUE ROUND', first: 'Unang magbibigay ng clue', begin: 'SIMULAN ANG CLUE ROUND', done: 'TAPOS NA ANG TURN', timeUp: 'TIME IS UP!', voting: 'TAPOS NA ANG CLUE ROUND', restart: 'BAGONG LARO', crew: 'CREWMATE KA', impostor: 'IMPOSTOR KA!', secret: 'SECRET WORD', final: 'FINAL GUESS', saveOk: 'Na-save ang player group!' },
-  en: { title: 'WHO IS THE IMPOSTER?', tagline: 'GUESS. BLUFF. WIN.', categories: 'Choose categories', players: 'Players', add: '+ ADD PLAYER', save: 'SAVE PLAYERS', load: 'Saved Players', groupName: 'Group name', start: 'START GAME', impostors: 'Number of impostors', info: 'Impostor information', none: 'No clue', clue: 'Category clue', decoy: 'Decoy word', timers: 'Timers', per: 'Per-player timer', round: 'Overall clue round timer', seconds: 'seconds', minutes: 'minutes', noTimer: 'No timer', sound: 'Sound effects', autoSkip: 'Auto-skip when time expires', tap: 'TAP TO REVEAL', hide: 'HIDE AND PASS', next: 'NEXT PLAYER', discussion: 'CLUE ROUND', first: 'First player to give a clue', begin: 'START CLUE ROUND', done: 'END MY TURN', timeUp: 'TIME IS UP!', voting: 'CLUE ROUND FINISHED', restart: 'NEW GAME', crew: 'YOU ARE A CREWMATE', impostor: 'YOU ARE THE IMPOSTOR!', secret: 'SECRET WORD', final: 'FINAL GUESS', saveOk: 'Player group saved!' }
+  en: { title: 'WHO IS THE IMPOSTOR?', tagline: 'GUESS. BLUFF. WIN.', categories: 'Choose categories', players: 'Players', add: '+ ADD PLAYER', save: 'SAVE PLAYERS', load: 'Saved Players', groupName: 'Group name', start: 'START GAME', impostors: 'Number of impostors', info: 'Impostor information', none: 'No clue', clue: 'Category clue', decoy: 'Decoy word', timers: 'Timers', per: 'Per-player timer', round: 'Overall clue round timer', seconds: 'seconds', minutes: 'minutes', noTimer: 'No timer', sound: 'Sound effects', autoSkip: 'Auto-skip when time expires', tap: 'TAP TO REVEAL', hide: 'HIDE AND PASS', next: 'NEXT PLAYER', discussion: 'CLUE ROUND', first: 'First player to give a clue', begin: 'START CLUE ROUND', done: 'END MY TURN', timeUp: 'TIME IS UP!', voting: 'CLUE ROUND FINISHED', restart: 'NEW GAME', crew: 'YOU ARE A CREWMATE', impostor: 'YOU ARE THE IMPOSTOR!', secret: 'SECRET WORD', final: 'FINAL GUESS', saveOk: 'Player group saved!' }
 };
 
 function DetectiveMark({ className = '' }) {
@@ -88,6 +88,12 @@ export default function Home() {
   const [partyRoll, setPartyRoll] = useState(null);
   const [partyPrompt, setPartyPrompt] = useState(null);
   const [partyReturnStage, setPartyReturnStage] = useState('setup');
+  const [drawQueue, setDrawQueue] = useState([]);
+  const [drawIndex, setDrawIndex] = useState(0);
+  const [drawCard, setDrawCard] = useState(null);
+  const [drawRevealed, setDrawRevealed] = useState(false);
+  const [drawChoice, setDrawChoice] = useState(false);
+  const [usedPrompts, setUsedPrompts] = useState([]);
 
 
   useEffect(() => {
@@ -107,27 +113,141 @@ export default function Home() {
   }
   function loadGroup(name) { const group = savedGroups.find(g => g.name === name); if (group) setNames(group.players); }
 
-  const partyDice = [
-    { icon: '💧', title: 'WATER BREAK', detail: 'Uminom ng tubig at magpahinga.' },
-    { icon: '🗣️', title: 'TRUTH', detail: 'Sagutin nang tapat ang isang tanong.' },
-    { icon: '🎭', title: 'DARE', detail: 'Gumawa ng ligtas at nakakatawang hamon.' },
-    { icon: '🎲', title: 'IKAW ANG PIPILI', detail: 'Pumili ng Truth, Dare, o Pass.' },
-    { icon: '🛡️', title: 'LIGTAS KA!', detail: 'Walang challenge sa round na ito. Ikaw ang ligtas—ipasa ang dice sa susunod na player.' },
-    { icon: '🥤', title: 'OPTIONAL SIP', detail: 'Kung umiinom ka, isang maliit na higop lang o piliing mag-pass.' }
+  const partyDrawDeck = [
+    { type: 'truth', icon: '💬', title: 'TRUTH', detail: 'May tanong kang kailangang sagutin nang tapat.' },
+    { type: 'dare', icon: '🎭', title: 'DARE', detail: 'May challenge kang kailangang gawin.' },
+    { type: 'choose', icon: '🎯', title: 'IKAW ANG PIPILI', detail: 'Pumili ng TRUTH o DARE. Walang PASS sa pagpipiliang ito.' },
+    { type: 'sip1', icon: '🥤', title: 'SIP 1', detail: 'Isang maliit na sip ng inumin na pinili mo. Puwedeng tubig o soft drink.' },
+    { type: 'sip2', icon: '🥤', title: 'SIP 2', detail: 'Dalawang maliit na sip ng inumin na pinili mo. Puwedeng tubig o soft drink.' },
+    { type: 'pass', icon: '🃏', title: 'PASS – MA MUNA!', detail: 'Special card! Sa pagkakataong ito, wala kang kailangang gawin.' }
   ];
   const truthPrompts = [
-    'Ano ang pinakanakakahiya mong nangyari sa barkada?',
-    'Sino rito ang pinakamagaling magtago ng sikreto?',
-    'Ano ang pinakanakakatawang palusot na nagawa mo?',
-    'Anong talent mo ang hindi alam ng karamihan?',
-    'Kung may isang araw kang maging sikat, ano ang gagawin mo?'
+    'Ano ang pinaka-nakakahiya mong ginawa sa harap ng crush mo?',
+    'Sino sa barkada ang pinaka-maaasahan kapag may problema?',
+    'Ano ang pinakakatawang palusot na ginamit mo para hindi sumama?',
+    'Anong sikreto mong talent ang hindi alam ng karamihan?',
+    'Sino rito ang pinaka-malamang maligaw kahit may Google Maps?',
+    'Ano ang pinaka-OA mong reaction sa isang simpleng bagay?',
+    'Ano ang huling bagay na sinearch mo na medyo nakakahiya?',
+    'Sino sa barkada ang pinakamaingay kapag gutom?',
+    'Ano ang pinaka-weird mong food combination na gusto mo?',
+    'Anong kanta ang kabisado mo pero ikinahihiya mong aminin?',
+    'Kung may isang player kang makakasama sa zombie apocalypse, sino at bakit?',
+    'Ano ang pinakamatagal mong paghahanda bago umalis?',
+    'Sino ang pinakamagaling magtago ng tawa sa seryosong usapan?',
+    'Ano ang pinaka-funny mong childhood memory?',
+    'Kung magiging artista ka, anong role ang bagay sa iyo?',
+    'Ano ang pinakamalaking budol purchase mo?',
+    'Sino rito ang pinaka-likely maging milyonaryo at bakit?',
+    'Ano ang pinakamasamang haircut na naranasan mo?',
+    'Anong nickname ang ayaw mong itawag sa iyo?',
+    'Ano ang pinaka-kalokohang ginawa mo dahil bored ka?',
+    'Sino sa barkada ang laging may baong kwento?',
+    'Ano ang pinaka-weird na panaginip na natatandaan mo?',
+    'Kung may time machine ka, anong moment ang babalikan mo?',
+    'Ano ang pinaka-nakakatawang misunderstanding na naranasan mo?',
+    'Sino ang pinaka-malamang makatulog sa gitna ng movie?',
+    'Anong simpleng bagay ang mabilis makasira ng mood mo?',
+    'Ano ang pinaka-awkward mong first impression sa isang tao?',
+    'Kung may sariling reality show ka, ano ang title nito?',
+    'Sino ang pinaka-malamang magdala ng maling gamit sa outing?',
+    'Anong pagkain ang kaya mong kainin nang ilang araw sunod-sunod?'
   ];
   const darePrompts = [
     'Magbigay ng dramatic na speech na parang kontrabida sa pelikula.',
     'Kumanta ng chorus ng paborito mong kanta.',
-    'Gayahin ang isang cartoon character sa loob ng 10 segundo.',
-    'Magbigay ng 3 papuri sa taong nasa kanan mo.',
-    'Maglakad na parang runway model.'
+    'Gayahin ang isang cartoon character sa loob ng 15 segundo.',
+    'Magbigay ng tatlong sincere na papuri sa player na nasa kanan mo.',
+    'Maglakad na parang runway model habang may imaginary camera.',
+    'Magpanggap na news anchor at i-report ang nangyayari sa kwarto.',
+    'Mag-deliver ng hugot line na parang nasa teleserye finale.',
+    'Mag-announce ng boxing match at ipakilala ang dalawang player.',
+    'Sumayaw nang 10 segundo na walang music.',
+    'Magpanggap na robot na bagong natutong magsalita.',
+    'I-spell ang pangalan mo gamit ang katawan o kamay.',
+    'Magbenta ng ordinaryong kutsara na parang luxury item.',
+    'Gumawa ng sariling superhero pose at pangalan.',
+    'Mag-voice acting ng kontrabida, hero, at narrator sa iisang eksena.',
+    'Mag-rap ng pangalan ng tatlong player.',
+    'Magpanggap na cooking show host at magturo gumawa ng hangin.',
+    'Magbigay ng acceptance speech para sa award na ikaw lang ang nanalo.',
+    'Gayahin ang slow-motion entrance ng action star.',
+    'Magpanggap na tour guide at i-describe ang pinakamalapit na upuan.',
+    'Magsalita na parang royal announcer hanggang sa susunod mong turn.',
+    'Gumawa ng 5-second commercial para sa tsinelas.',
+    'Magpanggap na may invisible pet at ipakilala ito sa lahat.',
+    'Magbigay ng weather report gamit ang sobrang dramatic na boses.',
+    'Gumawa ng dance move at pangalanan ito.',
+    'Magpanggap na ikaw ang principal at magbigay ng funny school announcement.',
+    'I-reenact ang eksena ng taong nakakita ng ipis.',
+    'Magbigay ng motivational speech tungkol sa kanin.',
+    'Magpanggap na influencer at mag-review ng isang bagay na nasa harap mo.',
+    'Mag-pose na parang cover model ng magazine at gumawa ng headline.',
+    'Magsabi ng tongue twister nang tatlong beses nang mabilis.'
+  ];
+  const wildTruthPrompts = [
+    'Ano ang pinaka-OA mong ginawa para mapansin ng crush mo?',
+    'Sino rito ang pinaka-posibleng maging meme at bakit?',
+    'Ano ang pinaka-kalokohang dahilan kung bakit ka nahuli?',
+    'Kung may award ang barkada sa pagiging late, sino ang champion?',
+    'Ikuwento ang pinaka-funny mong sablay sa isang lakad.',
+    'Sino ang pinaka-malamang mag-chat ng “OTW” kahit hindi pa naliligo?',
+    'Ano ang pinaka-cringe mong post noong high school?',
+    'Sino ang pinaka-malamang maging artista sa isang barangay teleserye?',
+    'Ano ang pinakamasakit na hugot na kunwari ay joke lang?',
+    'Sino ang may pinaka-confident na maling sagot sa barkada?',
+    'Ano ang pinaka-funny mong excuse sa pagiging late?',
+    'Sino ang pinaka-malamang makipag-away sa self-checkout machine?',
+    'Ano ang pinaka-weird na bagay na ginawa mo habang akala mo walang nakatingin?',
+    'Kung may roast battle, sino ang ayaw mong makalaban?',
+    'Sino ang pinaka-malamang magdala ng ulam pero walang kanin?',
+    'Ano ang pinaka-kalokohang dare na nagawa mo na?',
+    'Sino ang may pinakamalakas na “main character energy”?',
+    'Anong bagay ang ipinagyayabang mo kahit hindi naman kailangan?',
+    'Sino ang pinaka-malamang magkamali ng group chat?',
+    'Ano ang pinaka-dramatic mong reaction sa maliit na problema?',
+    'Sino ang pinaka-malamang maging viral dahil sa accidental video?',
+    'Kung lahat kayo ay nasa reality show, sino ang unang matatanggal?',
+    'Ano ang pinaka-funny mong sablay sa pagpapacute?',
+    'Sino ang pinaka-malamang makipag-usap sa sarili sa public?',
+    'Anong harmless na kalokohan ang gusto mong ulitin?',
+    'Sino ang pinaka-malamang magdala ng karaoke sa camping?',
+    'Ano ang pinakamasayang kasinungalingang sinabi mo para sa surprise party?',
+    'Sino ang pinaka-malamang mag-order ng pagkain para sa buong table?',
+    'Kung may barkada Olympics, anong event ang siguradong panalo ka?',
+    'Sino ang pinaka-malamang magtago ng snacks sa bag?'
+  ];
+  const wildDarePrompts = [
+    'Mag-deliver ng 10-second teleserye breakup scene na sobrang dramatic.',
+    'Mag-rap ng pangalan ng lahat ng players na parang battle intro.',
+    'Mag-pose na parang action-movie poster at bigyan ito ng title.',
+    'Gayahin ang announcer ng boxing match habang ipinapakilala ang player sa kanan.',
+    'Magbigay ng fake campaign speech para maging President ng Barkada.',
+    'Mag-perform ng 15-second concert finale kahit walang kanta.',
+    'Magpanggap na customer service agent na tinatawagan ng alien.',
+    'I-present ang tsinelas na parang bagong flagship smartphone.',
+    'Maglakad na parang kontrabida na papasok sa final boss battle.',
+    'Gumawa ng 3 poses: model, superhero, at taong nakakita ng ipis.',
+    'Magbigay ng weather forecast na parang may world-ending storm.',
+    'Mag-acting ng isang buong breakup gamit ang tatlong facial expressions lang.',
+    'Magpanggap na vlogger at gumawa ng 20-second room tour.',
+    'Magbigay ng dramatic voice-over sa player na kumukuha ng tubig.',
+    'Mag-rap battle laban sa isang unan o upuan.',
+    'Gumawa ng sariling national anthem ng barkada sa loob ng 10 segundo.',
+    'Magpanggap na game show host at magtanong ng sobrang dali pero dramatic.',
+    'I-reenact ang isang taong nagmamadaling maghanap ng cellphone na hawak pala niya.',
+    'Magpanggap na superhero na ang power ay maghugas ng pinggan.',
+    'Magbigay ng acceptance speech para sa “Pinaka-Makulit ng Gabi”.',
+    'Gumawa ng fake perfume commercial gamit ang pangalan mo.',
+    'Magpanggap na sports commentator habang may player na simpleng tumatayo.',
+    'Mag-deliver ng hugot line na parang final line sa pelikula.',
+    'Gayahin ang isang alarm clock na ayaw patayin.',
+    'Magpanggap na tour guide sa isang lugar na isang metro lang ang laki.',
+    'Gumawa ng dance challenge na tatlong galaw at turuan ang barkada.',
+    'Magpanggap na chef at i-review ang tubig na parang fine dining.',
+    'Magbigay ng 10-second villain laugh na may tatlong variation.',
+    'Mag-recruit ng player sa imaginary superhero team gamit ang sales pitch.',
+    'Magpanggap na reporter na nag-iinterview ng isang sapatos.'
   ];
   function openPartyTools() {
     setPartyReturnStage(stage);
@@ -135,30 +255,69 @@ export default function Home() {
     setPartyPrompt(null);
     setStage('party-tools');
   }
-  function rollPartyDice() {
-    const result = partyDice[Math.floor(Math.random() * partyDice.length)];
-    setPartyRoll(result);
-    setPartyPrompt(null);
-  }
-  const wildTruthPrompts = [
-    'Ano ang pinaka-OA mong ginawa para mapansin ng crush mo?',
-    'Sino rito ang pinaka-posibleng maging meme at bakit?',
-    'Ano ang pinaka-kalokohang dahilan kung bakit ka nahuli?',
-    'Kung may award ang barkada sa pagiging late, sino ang champion?',
-    'Ikuwento ang pinaka-funny mong sablay sa isang lakad.'
-  ];
-  const wildDarePrompts = [
-    'Mag-deliver ng 10-second teleserye breakup scene na sobrang dramatic.',
-    'Mag-rap ng pangalan ng lahat ng players na parang battle intro.',
-    'Mag-pose na parang action-movie poster at bigyan ito ng title.',
-    'Gayahin ang announcer ng boxing match habang ipinapakilala ang player sa kanan.',
-    'Magbigay ng fake campaign speech para maging President ng Barkada.'
-  ];
-  function rollTruthOrDare(kind) {
-    const prompts = kind === 'truth'
+  function pickPartyPrompt(kind) {
+    const bank = kind === 'truth'
       ? (partyIntensity === 'wild' ? wildTruthPrompts : truthPrompts)
       : (partyIntensity === 'wild' ? wildDarePrompts : darePrompts);
-    setPartyPrompt({ kind, text: prompts[Math.floor(Math.random() * prompts.length)] });
+    const key = `${partyIntensity}:${kind}`;
+    const used = usedPrompts.filter(x => x.startsWith(`${key}:`)).map(x => x.slice(key.length + 1));
+    let remaining = bank.filter(x => !used.includes(x));
+    if (!remaining.length) {
+      setUsedPrompts(old => old.filter(x => !x.startsWith(`${key}:`)));
+      remaining = bank;
+    }
+    const text = remaining[Math.floor(Math.random() * remaining.length)];
+    setUsedPrompts(old => [...old.filter(x => !x.startsWith(`${key}:`)), `${key}:${text}`]);
+    setPartyPrompt({ kind, text });
+  }
+  function rollPartyCard() {
+    const result = partyDrawDeck[Math.floor(Math.random() * partyDrawDeck.length)];
+    setPartyRoll(result);
+    if (result.type === 'truth' || result.type === 'dare') pickPartyPrompt(result.type);
+    else setPartyPrompt(null);
+  }
+  function rollTruthOrDare(kind) { pickPartyPrompt(kind); }
+  function startLoserDraw() {
+    const losingRole = finalResult === 'crew' ? 'impostor' : 'crew';
+    const queue = players.map((player, playerIndex) => ({ player, playerIndex }))
+      .filter(item => item.player.role === losingRole);
+    for (let i = queue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
+    setDrawQueue(queue);
+    setDrawIndex(0);
+    setDrawCard(null);
+    setDrawRevealed(false);
+    setDrawChoice(false);
+    setPartyPrompt(null);
+    setStage('party-draw');
+  }
+  function drawForCurrentPlayer() {
+    const card = partyDrawDeck[Math.floor(Math.random() * partyDrawDeck.length)];
+    setDrawCard(card);
+    setDrawRevealed(true);
+    setDrawChoice(card.type === 'choose');
+    if (card.type === 'truth' || card.type === 'dare') pickPartyPrompt(card.type);
+    else setPartyPrompt(null);
+  }
+  function chooseDrawPrompt(kind) {
+    setDrawChoice(false);
+    pickPartyPrompt(kind);
+  }
+  function nextDrawPlayer() {
+    if (drawIndex + 1 < drawQueue.length) {
+      setDrawIndex(v => v + 1);
+      setDrawCard(null);
+      setDrawRevealed(false);
+      setDrawChoice(false);
+      setPartyPrompt(null);
+    } else {
+      setPartyReturnStage('game-over');
+      setPartyRoll(null);
+      setPartyPrompt(null);
+      setStage('party-tools');
+    }
   }
   function startGame() {
     const clean = names.map(n => n.trim()).filter(Boolean);
@@ -325,10 +484,15 @@ export default function Home() {
       </header>}
 
       {stage === 'home' && <section className="home-screen comic-home">
-        <div className="impostor-wall" aria-hidden="true">{Array.from({length: 8}, (_, i) => <span key={i}>IMPOSTER&nbsp; IMPOSTER&nbsp; IMPOSTER</span>)}</div>
+        <div className="impostor-wall" aria-hidden="true">{Array.from({length: 8}, (_, i) => <span key={i}>IMPOSTOR&nbsp; IMPOSTOR&nbsp; IMPOSTOR</span>)}</div>
         <div className="comic-bubble bubble-one">SINO ANG<br/>NAGLILIHIM? <b>?!</b></div>
         <div className="comic-bubble bubble-two">HUWAG<br/>MAGPAHALATA! <b>💬</b></div>
         <div className="comic-bubble bubble-three">CLUE LANG...<br/>WALANG REVEAL! <b>👀</b></div>
+        <div className="comic-bubble comic-bubble-back bubble-four">HULI KA! <b>💥</b></div>
+        <div className="comic-bubble comic-bubble-back bubble-five">SINO ANG SINUNGALING? <b>?!</b></div>
+        <div className="comic-bubble comic-bubble-back bubble-six">BLUFF MODE: ON! <b>😈</b></div>
+        <div className="comic-bubble comic-bubble-back bubble-seven">HUWAG KANG KURAP! <b>👁️</b></div>
+        <div className="comic-bubble comic-bubble-back bubble-eight">GOOD LUCK, CREW! <b>⚡</b></div>
         <div className="home-hero-copy"><div className="home-kicker">A SOCIAL DEDUCTION PARTY GAME</div><h1>SINO ANG<br/><span>IMPOSTOR?</span></h1><p>HULAAN · MAGKUNWARI · MANALO</p></div>
         <div className="home-art-wrap">
           <div className="eye-glow" aria-hidden="true"></div>
@@ -374,7 +538,7 @@ export default function Home() {
         </section>
         <section className="panel comic-feature-panel space-y-3">
           <div className="flex items-center justify-between gap-3"><div><div className="comic-burst-label">BARKADA SPECIAL</div><h2 className="section-title">🍻 INUMAN / PARTY MODE</h2></div><span className="comic-sticker">BARKADA!</span></div>
-          <label className="option-row justify-between"><span><strong>I-enable ang Party Mode</strong><small className="block muted mt-1">Pagkatapos ng game, lalabas ang Dice Roll, Truth or Dare at barkada challenges.</small></span><input type="checkbox" checked={partyMode} onChange={e => setPartyMode(e.target.checked)}/></label>
+          <label className="option-row justify-between"><span><strong>I-enable ang Party Mode</strong><small className="block muted mt-1">Pagkatapos ng game, bubunot ang natalong team ng random comic-style party cards, Truth at Dare.</small></span><input type="checkbox" checked={partyMode} onChange={e => setPartyMode(e.target.checked)}/></label>
           {partyMode && <>
             <label className="block text-sm font-semibold">Party vibe
               <select className="field mt-2" value={partyIntensity} onChange={e => setPartyIntensity(e.target.value)}>
@@ -382,7 +546,7 @@ export default function Home() {
               </select>
             </label>
             <p className="muted text-xs">Barkada fun lang. Ang anumang alcohol prompt ay para lamang sa legal-age adults at boluntaryo; puwedeng piliin ang tubig o non-alcoholic drink. Walang shots, chugging, o pamimilit.</p>
-            <button type="button" className="secondary-btn w-full" onClick={openPartyTools}>🎲 BUKSAN ANG PARTY TOOLS</button>
+            <button type="button" className="secondary-btn w-full" onClick={openPartyTools}>🃏 BUKSAN ANG PARTY TOOLS</button>
           </>}
         </section>
         <section className="panel space-y-4"><h2 className="section-title">Game Rules</h2>
@@ -444,20 +608,45 @@ export default function Home() {
       </section>}
       {stage === 'party-tools' && <section className="panel my-auto space-y-5 text-center">
         <div className="flex items-center justify-between"><div className="comic-burst-label">TROPANG MGA LASENGGERO 😂</div><button className="secondary-btn" onClick={() => setStage(partyReturnStage)}>← BALIK</button></div>
-        <h1 className="section-title">🍻 BARKADA PARTY TOOLS</h1>
-        <p className="muted text-sm">Pang-good vibes lang. Pumili ng challenge na komportable ang lahat. Ang anumang inuman prompt ay para lamang sa legal-age adults at hindi sapilitan.</p>
-        <div className="rounded-2xl border border-amber-300/30 bg-black/30 p-5 space-y-3">
-          <div className="text-5xl">{partyRoll?.icon || '🎲'}</div>
-          <div className="text-xl font-black text-amber-200">{partyRoll?.title || 'ROLL THE DICE!'}</div>
-          <p className="muted">{partyRoll?.detail || 'I-roll ang dice para sa random na barkada prompt.'}</p>
-          <button className="primary-btn w-full" onClick={rollPartyDice}>🎲 ROLL DICE</button>
+        <h1 className="section-title">🃏 BARKADA PARTY TOOLS</h1>
+        <p className="muted text-sm">Pumili ng Truth o Dare, o bumunot ng random card. Sa IKAW ANG PIPILI, Truth o Dare lang ang pagpipilian—walang Pass button.</p>
+        <div className="party-draw-mini">
+          <div className={`party-mini-card ${partyRoll ? 'party-mini-revealed' : ''}`}>
+            <div className="party-mini-card-inner">
+              <div className="party-mini-front"><div className="text-5xl">🃏</div><b>BARKADA DECK</b><small>BUNOT KA NG CARD!</small></div>
+              <div className="party-mini-back"><div className="text-5xl">{partyRoll?.icon || '🃏'}</div><b>{partyRoll?.title || 'BARKADA CARD'}</b><small>{partyRoll?.detail || 'Random party card'}</small></div>
+            </div>
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <button className="primary-btn w-full" onClick={rollPartyCard}>🃏 BUNOT NG RANDOM CARD</button>
+        {partyRoll?.type !== 'choose' && <div className="grid grid-cols-2 gap-3">
           <button className="secondary-btn py-4" onClick={() => rollTruthOrDare('truth')}>💬 TRUTH</button>
           <button className="secondary-btn py-4" onClick={() => rollTruthOrDare('dare')}>🎭 DARE</button>
+        </div>}
+        {partyRoll?.type === 'choose' && !partyPrompt && <div className="grid grid-cols-2 gap-3"><button className="secondary-btn py-4" onClick={() => rollTruthOrDare('truth')}>💬 TRUTH</button><button className="secondary-btn py-4" onClick={() => rollTruthOrDare('dare')}>🎭 DARE</button></div>}
+        {partyPrompt && <div className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-5"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p><button className="secondary-btn mt-4 w-full" onClick={() => setPartyPrompt(null)}>TAPOS NA / NEXT</button></div>}
+        <div className="rounded-xl bg-white/5 p-3 text-left text-xs text-white/70">🥤 Ang SIP cards ay maliit na sip lamang; puwedeng tubig o soft drink. Para lamang sa legal-age adults ang anumang boluntaryong alcoholic drink. Walang forced shots o chugging.</div>
+      </section>}
+
+      {stage === 'party-draw' && <section className="panel my-auto space-y-5 text-center">
+        <div className="flex items-center justify-between gap-2"><div className="comic-burst-label">LOSING TEAM DRAW</div><div className="text-xs font-black text-amber-200">{drawIndex + 1} / {drawQueue.length}</div></div>
+        <div className="eyebrow">RANDOM DRAW ORDER · {finalResult === 'crew' ? 'IMPOSTOR TEAM' : 'CREW TEAM'}</div>
+        <h1 className="section-title">{drawQueue[drawIndex]?.player?.name || 'PLAYER'}</h1>
+        <p className="muted text-sm">Ikaw ang susunod na bubunot. Pindutin ang card para i-flip at makita ang consequence.</p>
+        <div className="party-draw-scene">
+          <div className={`party-draw-card ${drawRevealed ? 'party-draw-card-revealed' : ''}`}>
+            <div className="party-draw-card-inner">
+              <div className="party-draw-face party-draw-front"><div className="party-card-suit">JANG FAMILY</div><div className="party-card-logo">🃏</div><div className="party-card-word">BARKADA<br/>SPECIAL</div><div className="party-card-footer">DRAW YOUR FATE!</div></div>
+              <div className="party-draw-face party-draw-back"><div className="party-card-suit">{drawCard?.icon || '🃏'} · PARTY CARD</div><div className="party-card-logo">{drawCard?.icon || '❔'}</div><div className="party-card-word">{drawCard?.title || 'YOUR CARD'}</div><div className="party-card-footer">{drawCard?.detail || 'BUNOT MUNA!'}</div></div>
+            </div>
+          </div>
         </div>
-        {partyPrompt && <div className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-5"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p><button className="secondary-btn mt-4 w-full" onClick={() => setPartyPrompt(null)}>DONE / NEXT</button></div>}
-        <div className="rounded-xl bg-white/5 p-3 text-left text-xs text-white/70">🥤 Kung may legal-age adult na kusang pipili ng alcoholic drink, panatilihing katamtaman. Walang shots o chugging. Maghanda ng tubig at snacks; laging puwedeng soft drink o tubig.</div>
+        {!drawRevealed && <button className="primary-btn w-full" onClick={drawForCurrentPlayer}>🃏 BUNOT NG CARD</button>}
+        {drawRevealed && drawCard?.type === 'choose' && drawChoice && <div className="space-y-3"><p className="font-bold text-amber-200">IKAW ANG PIPILI — pumili at gawin ang napili!</p><div className="grid grid-cols-2 gap-3"><button className="secondary-btn py-4" onClick={() => chooseDrawPrompt('truth')}>💬 TRUTH</button><button className="secondary-btn py-4" onClick={() => chooseDrawPrompt('dare')}>🎭 DARE</button></div></div>}
+        {drawRevealed && drawCard?.type === 'choose' && partyPrompt && <div className="rounded-2xl border border-amber-300/40 bg-black/25 p-4"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p></div>}
+        {drawRevealed && drawCard && drawCard.type !== 'choose' && <div className="rounded-2xl border border-amber-300/40 bg-black/25 p-4"><div className="text-xl font-black text-amber-200">{drawCard.title}</div>{partyPrompt && <><div className="comic-burst-label mt-3">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p></>}{(drawCard.type === 'sip1' || drawCard.type === 'sip2') && <p className="mt-2 text-sm">Puwedeng tubig o soft drink. Walang kailangang uminom ng alak.</p>}{drawCard.type === 'pass' && <p className="mt-2 text-lg font-black">PASS – MA MUNA! 😎</p>}</div>}
+        {drawRevealed && (!drawChoice || partyPrompt) && <button className="primary-btn w-full" onClick={nextDrawPlayer}>{drawIndex + 1 < drawQueue.length ? 'TAPOS NA — NEXT PLAYER →' : 'TAPOS NA ANG BUNUTAN →'}</button>}
+        <p className="muted text-xs">Random ang pagkakasunod-sunod. Bawat player sa natalong team ay may sariling bunutan.</p>
       </section>}
 
       {stage === 'cards' && currentPlayer && <div className="flex flex-1 flex-col items-center justify-center gap-5 pb-8">
@@ -528,7 +717,7 @@ export default function Home() {
       {stage === 'vote-suspense' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ROUND {roundNumber} · VOTING RESULT</div><div className="text-5xl">🃏</div><h2 className="text-3xl font-black tracking-wide">SINO KAYA SIYA?</h2><p className="muted">Tapos na ang botohan. Handa ka na bang malaman ang resulta?</p><button className="primary-btn w-full" onClick={() => setStage(voteOutcome === 'majority' ? 'accused' : 'no-majority')}>IPAKITA ANG RESULTA</button></div>}
       {stage === 'no-majority' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">⚖️</div><div className="eyebrow">ROUND {roundNumber} RESULT</div><h2 className="text-2xl font-black">WALANG MAYORYANG BOTO</h2><p className="muted">Kailangan ng hindi bababa sa 2 boto at dapat walang tabla sa pinakamataas na boto. Walang matatanggal. Magpapatuloy ang laro sa susunod na round.</p><div className="space-y-2 text-left">{voteTally.map(([i,n]) => <div className="stat-card flex justify-between" key={i}><span>{players[i]?.name}</span><strong>{n} vote{n===1?'':'s'}</strong></div>)}</div><button className="primary-btn w-full" onClick={nextClueRound}>SIMULAN ANG ROUND {roundNumber + 1} →</button></div>}
       {stage === 'accused' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ROUND {roundNumber} · PINAKAMARAMING BOTO</div><div className="text-5xl">🎭</div><h2 className="text-3xl font-black">{players[accusedIndex]?.name}</h2><p className="muted">Siya ang may pinakamaraming boto ({voteTally.find(([i]) => i === accusedIndex)?.[1] || 0} votes). Siya ba ang impostor?</p>{players[accusedIndex]?.role === 'impostor' ? <><div className="rounded-2xl border border-rose-400/40 bg-rose-950/40 p-4"><div className="text-2xl font-black text-rose-200">IMPOSTOR!</div><p className="muted mt-2">May huling pagkakataon siyang hulaan ang secret word.</p></div><input className="field" placeholder={t.final} value={finalGuess} onChange={e => setFinalGuess(e.target.value)}/><button className="primary-btn w-full" onClick={() => resolveAccusation(finalGuess.trim().toLocaleLowerCase() === game.secretWord[language].toLocaleLowerCase())}>SUBMIT FINAL GUESS</button><button className="secondary-btn w-full" onClick={() => resolveAccusation(false)}>SKIP FINAL GUESS</button></> : <><div className="rounded-2xl bg-slate-800 p-4"><div className="text-xl font-black">HINDI SIYA IMPOSTOR</div><p className="muted mt-1">Crewmate ang natanggal.</p></div><button className="primary-btn w-full" onClick={() => resolveAccusation(false)}>CONTINUE TO NEXT ROUND</button></>}</div>}
-      {stage === 'game-over' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">🏆</div><div className="eyebrow">GAME OVER · ROUND {roundNumber}</div><h2 className="text-3xl font-black">{finalResult === 'impostor' ? 'IMPOSTORS WIN!' : 'CREWMATES WIN!'}</h2><p className="muted">Secret word: <strong className="text-white">{game.secretWord[language]}</strong></p><div className="space-y-2 text-left">{players.map((p,i) => <div key={i} className="stat-card flex justify-between"><span>{p.name}</span><strong>{eliminated.includes(i) ? 'ELIMINATED' : p.role.toUpperCase()}</strong></div>)}</div>{partyMode && <button className="secondary-btn w-full" onClick={openPartyTools}>🎲 BARKADA PARTY TOOLS →</button>}<button className="primary-btn w-full" onClick={reset}>{t.restart}</button></div>}
+      {stage === 'game-over' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">🏆</div><div className="eyebrow">GAME OVER · ROUND {roundNumber}</div><h2 className="text-3xl font-black">{finalResult === 'impostor' ? 'IMPOSTORS WIN!' : 'CREWMATES WIN!'}</h2><p className="muted">Secret word: <strong className="text-white">{game.secretWord[language]}</strong></p><div className="space-y-2 text-left">{players.map((p,i) => <div key={i} className="stat-card flex justify-between"><span>{p.name}</span><strong>{eliminated.includes(i) ? 'ELIMINATED' : p.role.toUpperCase()}</strong></div>)}</div>{partyMode && <><div className="rounded-xl border border-amber-300/30 bg-amber-300/5 p-3 text-sm">🃏 Bubunot ang <strong>{finalResult === 'crew' ? 'Impostor team' : 'Crew team'}</strong> — {players.filter(p => p.role === (finalResult === 'crew' ? 'impostor' : 'crew')).length} player(s), random ang unang bubunot.</div><button className="primary-btn w-full" onClick={startLoserDraw}>🃏 SIMULAN ANG BUNUTAN</button><button className="secondary-btn w-full" onClick={openPartyTools}>💬 OPEN TRUTH OR DARE TOOLS</button></>}<button className="primary-btn w-full" onClick={reset}>{t.restart}</button></div>}
       <footer className="mt-auto space-y-3 pt-8 pb-3 text-center">
         <div className="text-[11px] font-extrabold tracking-[.18em] text-amber-200">DEVELOPED BY JANG FAMILY</div>
         <div className="text-[10px] text-white/45">Tropang mga Lasenggero 😂</div>
