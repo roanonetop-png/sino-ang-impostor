@@ -75,3 +75,7 @@ See `CHANGELOG-V2.3.md`.
 
 ## Version 2.3.1 — Build Fix
 Fixed missing closing braces in `data/words.js` that caused Vercel's `Unexpected eof` compilation error. See `CHANGELOG-V2.3.1.md`.
+
+
+## Version 2.4.0 — JANG FAMILY & Barkada Party Tools
+Adds JANG FAMILY attribution, draft Privacy Policy and Terms of Use, future Rate App/Restore Purchases placeholders, and optional Party Mode with Dice Roll and Truth or Dare. See `CHANGELOG-V2.4.md`.

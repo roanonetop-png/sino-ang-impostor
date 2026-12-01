@@ -83,6 +83,11 @@ export default function Home() {
   const [voteOutcome, setVoteOutcome] = useState(null);
   const [voteTimerOn, setVoteTimerOn] = useState(true);
   const [voteSeconds, setVoteSeconds] = useState(20);
+  const [partyMode, setPartyMode] = useState(false);
+  const [partyIntensity, setPartyIntensity] = useState('light');
+  const [partyRoll, setPartyRoll] = useState(null);
+  const [partyPrompt, setPartyPrompt] = useState(null);
+  const [partyReturnStage, setPartyReturnStage] = useState('setup');
 
 
   useEffect(() => {
@@ -101,6 +106,44 @@ export default function Home() {
     setSavedGroups(updated); localStorage.setItem('sia-player-groups', JSON.stringify(updated)); alert(t.saveOk);
   }
   function loadGroup(name) { const group = savedGroups.find(g => g.name === name); if (group) setNames(group.players); }
+
+  const partyDice = [
+    { icon: '💧', title: 'WATER BREAK', detail: 'Uminom ng tubig at magpahinga.' },
+    { icon: '🗣️', title: 'TRUTH', detail: 'Sagutin nang tapat ang isang tanong.' },
+    { icon: '🎭', title: 'DARE', detail: 'Gumawa ng ligtas at nakakatawang hamon.' },
+    { icon: '🎲', title: 'IKAW ANG PIPILI', detail: 'Pumili ng Truth, Dare, o Pass.' },
+    { icon: '⏭️', title: 'PASS', detail: 'Walang parusa. Ikaw ang susunod na mag-roll.' },
+    { icon: '🥤', title: 'OPTIONAL SIP', detail: 'Kung umiinom ka, isang maliit na higop lang o piliing mag-pass.' }
+  ];
+  const truthPrompts = [
+    'Ano ang pinakanakakahiya mong nangyari sa barkada?',
+    'Sino rito ang pinakamagaling magtago ng sikreto?',
+    'Ano ang pinakanakakatawang palusot na nagawa mo?',
+    'Anong talent mo ang hindi alam ng karamihan?',
+    'Kung may isang araw kang maging sikat, ano ang gagawin mo?'
+  ];
+  const darePrompts = [
+    'Magbigay ng dramatic na speech na parang kontrabida sa pelikula.',
+    'Kumanta ng chorus ng paborito mong kanta.',
+    'Gayahin ang isang cartoon character sa loob ng 10 segundo.',
+    'Magbigay ng 3 papuri sa taong nasa kanan mo.',
+    'Maglakad na parang runway model.'
+  ];
+  function openPartyTools() {
+    setPartyReturnStage(stage);
+    setPartyRoll(null);
+    setPartyPrompt(null);
+    setStage('party-tools');
+  }
+  function rollPartyDice() {
+    const result = partyDice[Math.floor(Math.random() * partyDice.length)];
+    setPartyRoll(result);
+    setPartyPrompt(null);
+  }
+  function rollTruthOrDare(kind) {
+    const prompts = kind === 'truth' ? truthPrompts : darePrompts;
+    setPartyPrompt({ kind, text: prompts[Math.floor(Math.random() * prompts.length)] });
+  }
   function startGame() {
     const clean = names.map(n => n.trim()).filter(Boolean);
     if (clean.length < 4 || clean.length > 20) return alert('Kailangan ng 4–20 players.');
@@ -262,7 +305,7 @@ export default function Home() {
     <div className="mx-auto flex min-h-[calc(100vh-40px)] w-full max-w-xl flex-col">
       {stage !== 'home' && <header className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-3"><div className="app-brand-mark"><img src="/app-icon.png" alt="Sino ang Impostor app icon"/></div><div><div className="text-lg font-extrabold tracking-tight">SINO ANG IMPOSTOR?</div><div className="text-[10px] tracking-[.22em] text-amber-200">HULAAN · MAGKUNWARI · MANALO</div></div></div>
-        <button className="rounded-full border border-white/20 px-3 py-2 text-xs font-bold" onClick={() => setLanguage(language === 'fil' ? 'en' : 'fil')}>{language === 'fil' ? 'EN' : 'TL'}</button>
+        <div className="flex items-center gap-2">{partyMode && <button className="rounded-full border border-amber-300/50 px-3 py-2 text-xs font-bold text-amber-200" onClick={openPartyTools}>🎲 PARTY</button>}<button className="rounded-full border border-white/20 px-3 py-2 text-xs font-bold" onClick={() => setLanguage(language === 'fil' ? 'en' : 'fil')}>{language === 'fil' ? 'EN' : 'TL'}</button></div>
       </header>}
 
       {stage === 'home' && <section className="home-screen comic-home">
@@ -313,6 +356,19 @@ export default function Home() {
           <label className="option-row justify-between"><span><strong>Random Words bawat Round</strong><small className="block muted mt-1">Kapag walang majority vote, magre-redeal ng bagong secret word sa lahat. Pareho pa rin ang mga Impostor.</small></span><input type="checkbox" checked={randomWordsOn} onChange={e => setRandomWordsOn(e.target.checked)}/></label>
           <p className="muted text-xs">Crew: bagong word · Impostor: bagong clue/decoy mula sa bagong word · Same impostor identities.</p>
         </section>
+        <section className="panel comic-feature-panel space-y-3">
+          <div className="flex items-center justify-between gap-3"><div><div className="comic-burst-label">BARKADA SPECIAL</div><h2 className="section-title">🍻 INUMAN / PARTY MODE</h2></div><span className="comic-sticker">BARKADA!</span></div>
+          <label className="option-row justify-between"><span><strong>I-enable ang Party Mode</strong><small className="block muted mt-1">Magbubukas ng Dice Roll at Truth or Dare. Optional ang anumang inuman prompt.</small></span><input type="checkbox" checked={partyMode} onChange={e => setPartyMode(e.target.checked)}/></label>
+          {partyMode && <>
+            <label className="block text-sm font-semibold">Party vibe
+              <select className="field mt-2" value={partyIntensity} onChange={e => setPartyIntensity(e.target.value)}>
+                <option value="light">Light / Chill</option><option value="wild">Barkada / Mas Makulit</option>
+              </select>
+            </label>
+            <p className="muted text-xs">Walang sapilitang inom, shots, chugging, o parusang alak. Puwedeng mag-PASS anumang oras. May tubig at non-alcoholic options.</p>
+            <button type="button" className="secondary-btn w-full" onClick={openPartyTools}>🎲 BUKSAN ANG PARTY TOOLS</button>
+          </>}
+        </section>
         <section className="panel space-y-4"><h2 className="section-title">Game Rules</h2>
           <label className="block text-sm font-semibold">{t.impostors}<select className="field mt-2" value={impostorCount} onChange={e => setImpostorCount(Number(e.target.value))}>{Array.from({ length: Math.max(1, names.length - 1) }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}</select></label>
           <fieldset><legend className="mb-2 text-sm font-semibold">{t.info}</legend><div className="grid gap-2">{[['none', t.none], ['category', t.clue], ['decoy', t.decoy]].map(([v, label]) => <label className="option-row" key={v}><input type="radio" checked={impostorMode === v} onChange={() => setImpostorMode(v)} name="impostor-mode"/>{label}</label>)}</div></fieldset>
@@ -347,6 +403,46 @@ export default function Home() {
         </section>
         <button className="primary-btn w-full" onClick={startGame}>{t.start} →</button>
       </div>}
+
+      {stage === 'privacy' && <section className="panel my-auto space-y-4">
+        <div className="flex items-center justify-between"><h1 className="section-title">PRIVACY POLICY</h1><button className="secondary-btn" onClick={() => setStage('home')}>← HOME</button></div>
+        <p className="muted text-sm">Last updated: December 2026</p>
+        <h2 className="font-extrabold">Information stored on your device</h2>
+        <p className="muted text-sm">The current local party-game version does not require an account. Saved player groups are stored in your browser's local storage on the device you use. Game roles and words are used during the current session.</p>
+        <h2 className="font-extrabold">Online services and hosting</h2>
+        <p className="muted text-sm">The app is hosted online. The hosting provider may process standard technical information such as request logs to deliver and secure the website. This version does not provide online multiplayer, user profiles, or a public leaderboard.</p>
+        <h2 className="font-extrabold">Children and responsible use</h2>
+        <p className="muted text-sm">This is a social party game. Party Mode is optional and must not pressure anyone to consume alcohol. Do not use the game while driving or operating equipment.</p>
+        <h2 className="font-extrabold">Your choices</h2>
+        <p className="muted text-sm">You can clear saved player groups by clearing this site's browser storage. This policy must be reviewed and updated before adding analytics, accounts, online play, payments, or other data collection.</p>
+        <p className="muted text-xs">Publisher: JANG FAMILY · Contact details will be added before public app-store release.</p>
+      </section>}
+      {stage === 'terms' && <section className="panel my-auto space-y-4">
+        <div className="flex items-center justify-between"><h1 className="section-title">TERMS OF USE</h1><button className="secondary-btn" onClick={() => setStage('home')}>← HOME</button></div>
+        <p className="muted text-sm">Last updated: December 2026</p>
+        <h2 className="font-extrabold">Use of the game</h2><p className="muted text-sm">SINO ANG IMPOSTOR? is provided as a casual entertainment game. Players are responsible for using it respectfully and following applicable laws.</p>
+        <h2 className="font-extrabold">Party Mode and safety</h2><p className="muted text-sm">Party Mode prompts are optional entertainment only. No player must drink alcohol or perform a dare. Anyone may pass, stop, or choose a non-alcoholic alternative without penalty. Never drink and drive. Do not use alcohol if under the legal drinking age, pregnant, taking incompatible medication, or advised not to drink.</p>
+        <h2 className="font-extrabold">Availability and purchases</h2><p className="muted text-sm">Features may change as the app develops. Online multiplayer, ratings, in-app purchases, and restore-purchase functions are not currently available. No purchase is offered by this version.</p>
+        <h2 className="font-extrabold">Disclaimer</h2><p className="muted text-sm">The game is provided for entertainment. The publisher does not guarantee uninterrupted availability. These draft terms should receive legal review before commercial distribution.</p>
+        <p className="muted text-xs">Publisher: JANG FAMILY</p>
+      </section>}
+      {stage === 'party-tools' && <section className="panel my-auto space-y-5 text-center">
+        <div className="flex items-center justify-between"><div className="comic-burst-label">TROPANG MGA LASENGGERO 😂</div><button className="secondary-btn" onClick={() => setStage(partyReturnStage)}>← BALIK</button></div>
+        <h1 className="section-title">🍻 BARKADA PARTY TOOLS</h1>
+        <p className="muted text-sm">Pang-good vibes lang. Optional ang lahat—puwedeng mag-pass anumang oras.</p>
+        <div className="rounded-2xl border border-amber-300/30 bg-black/30 p-5 space-y-3">
+          <div className="text-5xl">{partyRoll?.icon || '🎲'}</div>
+          <div className="text-xl font-black text-amber-200">{partyRoll?.title || 'ROLL THE DICE!'}</div>
+          <p className="muted">{partyRoll?.detail || 'I-roll ang dice para sa random na barkada prompt.'}</p>
+          <button className="primary-btn w-full" onClick={rollPartyDice}>🎲 ROLL DICE</button>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <button className="secondary-btn py-4" onClick={() => rollTruthOrDare('truth')}>💬 TRUTH</button>
+          <button className="secondary-btn py-4" onClick={() => rollTruthOrDare('dare')}>🎭 DARE</button>
+        </div>
+        {partyPrompt && <div className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-5"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p><button className="secondary-btn mt-4 w-full" onClick={() => setPartyPrompt(null)}>DONE / NEXT</button></div>}
+        <div className="rounded-xl bg-white/5 p-3 text-left text-xs text-white/70">🥤 Kung may umiinom, panatilihing optional at katamtaman. Walang shots o chugging. Maghanda ng tubig at snacks. Puwedeng pumili ng soft drink o tubig.</div>
+      </section>}
 
       {stage === 'cards' && currentPlayer && <div className="flex flex-1 flex-col items-center justify-center gap-5 pb-8">
         <div className="text-center"><div className="eyebrow">SECRET ROLE DISTRIBUTION · {index + 1}/{players.length}</div><h2 className="mt-2 text-2xl font-extrabold">{currentPlayer.name}</h2><p className="muted mt-1">Iabot ang cellphone sa player na ito. Siguraduhing walang ibang nakakakita.</p></div>
@@ -417,7 +513,17 @@ export default function Home() {
       {stage === 'no-majority' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">⚖️</div><div className="eyebrow">ROUND {roundNumber} RESULT</div><h2 className="text-2xl font-black">WALANG MAYORYANG BOTO</h2><p className="muted">Kailangan ng hindi bababa sa 2 boto at dapat walang tabla sa pinakamataas na boto. Walang matatanggal. Magpapatuloy ang laro sa susunod na round.</p><div className="space-y-2 text-left">{voteTally.map(([i,n]) => <div className="stat-card flex justify-between" key={i}><span>{players[i]?.name}</span><strong>{n} vote{n===1?'':'s'}</strong></div>)}</div><button className="primary-btn w-full" onClick={nextClueRound}>SIMULAN ANG ROUND {roundNumber + 1} →</button></div>}
       {stage === 'accused' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ROUND {roundNumber} · PINAKAMARAMING BOTO</div><div className="text-5xl">🎭</div><h2 className="text-3xl font-black">{players[accusedIndex]?.name}</h2><p className="muted">Siya ang may pinakamaraming boto ({voteTally.find(([i]) => i === accusedIndex)?.[1] || 0} votes). Siya ba ang impostor?</p>{players[accusedIndex]?.role === 'impostor' ? <><div className="rounded-2xl border border-rose-400/40 bg-rose-950/40 p-4"><div className="text-2xl font-black text-rose-200">IMPOSTOR!</div><p className="muted mt-2">May huling pagkakataon siyang hulaan ang secret word.</p></div><input className="field" placeholder={t.final} value={finalGuess} onChange={e => setFinalGuess(e.target.value)}/><button className="primary-btn w-full" onClick={() => resolveAccusation(finalGuess.trim().toLocaleLowerCase() === game.secretWord[language].toLocaleLowerCase())}>SUBMIT FINAL GUESS</button><button className="secondary-btn w-full" onClick={() => resolveAccusation(false)}>SKIP FINAL GUESS</button></> : <><div className="rounded-2xl bg-slate-800 p-4"><div className="text-xl font-black">HINDI SIYA IMPOSTOR</div><p className="muted mt-1">Crewmate ang natanggal.</p></div><button className="primary-btn w-full" onClick={() => resolveAccusation(false)}>CONTINUE TO NEXT ROUND</button></>}</div>}
       {stage === 'game-over' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">🏆</div><div className="eyebrow">GAME OVER · ROUND {roundNumber}</div><h2 className="text-3xl font-black">{finalResult === 'impostor' ? 'IMPOSTORS WIN!' : 'CREWMATES WIN!'}</h2><p className="muted">Secret word: <strong className="text-white">{game.secretWord[language]}</strong></p><div className="space-y-2 text-left">{players.map((p,i) => <div key={i} className="stat-card flex justify-between"><span>{p.name}</span><strong>{eliminated.includes(i) ? 'ELIMINATED' : p.role.toUpperCase()}</strong></div>)}</div><button className="primary-btn w-full" onClick={reset}>{t.restart}</button></div>}
-      <footer className="mt-auto pt-8 text-center text-[10px] tracking-widest text-white/35">SINO ANG IMPOSTOR? · VERSION 2.3.1</footer>
+      <footer className="mt-auto space-y-3 pt-8 pb-3 text-center">
+        <div className="text-[11px] font-extrabold tracking-[.18em] text-amber-200">DEVELOPED BY JANG FAMILY</div>
+        <div className="text-[10px] text-white/45">Tropang mga Lasenggero 😂</div>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[10px] text-white/55">
+          <button onClick={() => setStage('privacy')} className="underline">Privacy Policy</button>
+          <button onClick={() => setStage('terms')} className="underline">Terms of Use</button>
+          <button onClick={() => alert('Rate App will be available after app-store release.')} className="underline">Rate App · Soon</button>
+          <button onClick={() => alert('Restore Purchases is not available because this version has no in-app purchases.')} className="underline">Restore Purchases · Soon</button>
+        </div>
+        <div className="text-[10px] tracking-widest text-white/30">SINO ANG IMPOSTOR? · VERSION 2.4.0</div>
+      </footer>
     </div>
   </main>;
 }
