@@ -95,12 +95,12 @@ The word bank then included 14 selectable categories with individual icons: Food
 See `CHANGELOG-V2.6.md` for the Barkada Card Draw update. The post-game draw is assigned to the losing team, with a randomized draw order. Party cards include Truth, Dare, Ikaw ang Pipili (Truth or Dare only), Sip 1, Sip 2, and Pass – Ma Muna.
 
 
-## Version 2.7.0
+## Version 2.7.1
 
 See `CHANGELOG-V2.7.md` for the Comic Party Update, additional categories, prompt anti-repeat fix, repeatable 3D card draws, and TARA LARO PA rematch screen. Online multiplayer remains planned.
 
 
-## Current release — Version 2.7.0
+## Current release — Version 2.7.1
 - 19 selectable categories, each with an icon and bilingual words, clues, and decoys.
 - Additional categories: Filipino Celebrities, K-Pop Idols, Brands & Logos, Movies & TV Shows, and Mythical Creatures.
 - Truth and Dare prompt banks contain 30 prompts for each type in each intensity (120 prompts total). A prompt is not repeated until its bank is exhausted.
@@ -109,3 +109,8 @@ See `CHANGELOG-V2.7.md` for the Comic Party Update, additional categories, promp
 - Alcohol reminder: adults only; children must not participate in alcohol-related prompts. No specific drink is prescribed and no one is forced to drink.
 - The supplied CHAOS / BARKADA comic artwork is used in Party Tools, and the masked detective has a non-speech HAHAHA! comic text effect on Home.
 - Online multiplayer remains a future milestone and is not implemented in this release.
+
+
+## Version 2.7.1 stability patch
+
+After an elimination, Random Words now redistributes the refreshed secret word only to players who remain active. Impostor Alliance card display also uses the correct active player's identity. Online multiplayer remains Coming Soon.

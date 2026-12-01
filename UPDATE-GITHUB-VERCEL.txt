@@ -1,4 +1,4 @@
-SINO ANG IMPOSTOR? — VERSION 2.7.0
+SINO ANG IMPOSTOR? — VERSION 2.7.1
 
 1. Download and extract the ZIP.
 2. Open your existing GitHub repository: sino-ang-impostor.
@@ -6,11 +6,17 @@ SINO ANG IMPOSTOR? — VERSION 2.7.0
 4. Commit changes to the main branch.
 5. Wait for Vercel deployment to finish.
 6. Open the deployed app and test:
-   - Category selection (including new categories)
-   - Truth/Dare prompt uniqueness
-   - Party draw: flip, reveal, flip again, next player
-   - End-of-draw TARA LARO PA screen
-   - Home HAHAHA lettering and CHAOS/BARKADA artwork
+   - Home screen, comic dialogue, HAHAHA lettering, app logo, and JANG FAMILY credit
+   - Category selection and word difficulty
+   - Private role card hold-to-reveal and automatic hide
+   - Clue mode and bilingual clue display
+   - Random Words after an elimination: eliminated players must not receive another secret card
+   - Impostor Awareness and Alliance with multiple Impostors
+   - Voting, majority, tie, and Elimination Mode
+   - Truth/Dare anti-repeat banks
+   - Barkada draw: 3D flip, flip again, and next player
+   - TARA LARO PA rematch screen
+   - Privacy Policy and Terms of Use
 
 Do not upload the enclosing folder as an extra nested directory.
-Online multiplayer is still a future feature, not part of v2.7.0.
+Online multiplayer is still marked Coming Soon. This release does not implement online rooms, accounts, or real-time multiplayer.

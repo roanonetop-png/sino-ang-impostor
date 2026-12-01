@@ -58,6 +58,7 @@ export default function Home() {
   const [game, setGame] = useState(null);
   const [stage, setStage] = useState('home');
   const [index, setIndex] = useState(0);
+  const [distributionOrder, setDistributionOrder] = useState([]);
   const [revealed, setRevealed] = useState(false);
   const [revealAnimating, setRevealAnimating] = useState(false);
   const [revealAutoClosed, setRevealAutoClosed] = useState(false);
@@ -101,7 +102,8 @@ export default function Home() {
     try { setSavedGroups(JSON.parse(localStorage.getItem('sia-player-groups') || '[]')); } catch { setSavedGroups([]); }
   }, []);
   const players = game?.players || [];
-  const currentPlayer = players[index];
+  const currentPlayerIndex = distributionOrder[index] ?? index;
+  const currentPlayer = players[currentPlayerIndex];
   const privateRole = currentPlayer;
   const categoryLabel = useMemo(() => selectedCategories.map(k => wordPacks[k]?.label?.[language] || k).join(', '), [selectedCategories, language]);
 
@@ -353,7 +355,7 @@ export default function Home() {
       impostorAlliance: clean.length > 0 && impostorCount >= 2 && impostorAwareness === 'aware' ? impostorAlliance : 'lone',
       eliminationMode
     });
-    setIndex(0); setRevealed(false); setRevealAutoClosed(false); setRevealClosing(false); setStage('cards'); setFinalResult(null); setFinalGuess(''); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null);
+    setDistributionOrder(clean.map((_, i) => i)); setIndex(0); setRevealed(false); setRevealAutoClosed(false); setRevealClosing(false); setStage('cards'); setFinalResult(null); setFinalGuess(''); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null);
   }
   function finishDistribution() {
     const alive = players.map((p, i) => ({ p, i })).filter(x => !eliminated.includes(x.i)).map(x => x.i);
@@ -435,7 +437,7 @@ export default function Home() {
       setAccusedIndex(winner); setVoteOutcome(winner === null ? 'no-majority' : 'majority'); setStage('vote-suspense');
     } else { setVoterIndex(v => v + 1); setVoteRemaining(voteSeconds); timerLock.current = false; }
   }
-  function nextClueRound() {
+  function nextClueRound(eliminatedIndices = eliminated) {
     setRoundNumber(v => v + 1); setFinalGuess(''); setFinalResult(null);
     if (randomWordsOn && game) {
       // Keep the exact same player roles and impostor identities; only rotate the secret word.
@@ -447,7 +449,8 @@ export default function Home() {
       const choices = freshPool.length ? freshPool : pool;
       const nextWord = choices[Math.floor(Math.random() * choices.length)];
       setGame(old => ({ ...old, secretWord: nextWord }));
-      setIndex(0); setRevealed(false); setRevealAnimating(false);
+      const activeIndices = players.map((_, i) => i).filter(i => !eliminatedIndices.includes(i));
+      setDistributionOrder(activeIndices); setIndex(0); setRevealed(false); setRevealAnimating(false); setRevealAutoClosed(false); setRevealClosing(false);
       setStage('cards');
       return;
     }
@@ -482,9 +485,9 @@ export default function Home() {
     const crewAlive = alive.length - impostorsAlive;
     if (impostorsAlive === 0) { setFinalResult('crew'); setStage('game-over'); return; }
     if (impostorsAlive >= crewAlive) { setFinalResult('impostor'); setStage('game-over'); return; }
-    nextClueRound();
+    nextClueRound(nextEliminated);
   }
-  function reset() { setGame(null); setStage('home'); setRevealed(false); setRevealAutoClosed(false); setIndex(0); setTimeoutNotice(false); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null); }
+  function reset() { setGame(null); setStage('home'); setDistributionOrder([]); setRevealed(false); setRevealAutoClosed(false); setIndex(0); setTimeoutNotice(false); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null); }
 
   return <main className="min-h-screen px-4 py-5 sm:px-6">
     <div className="mx-auto flex min-h-[calc(100vh-40px)] w-full max-w-xl flex-col">
@@ -712,7 +715,7 @@ export default function Home() {
                   {game.impostorMode === 'category' && <><div className="secret-label">YOUR CLUE</div><div className="secret-word">{game.secretWord.clue?.[language] || game.secretWord.category}</div></>}
                   {game.impostorMode === 'decoy' && <><div className="secret-label">DECOY WORD</div><div className="secret-word">{game.secretWord.decoy[language]}</div></>}
                   {game.impostorMode === 'none' && <p className="muted mt-3">Wala kang clue. Makinig nang mabuti!</p>}
-                  {game.impostorAlliance === 'team' && game.impostors.length > 1 && <div className="ally-list"><div className="secret-label">YOUR TEAM</div><div className="mt-2 flex flex-wrap justify-center gap-2">{game.impostors.filter(i => i !== index).map(i => <span className="ally-chip" key={i}>{players[i]?.name}</span>)}</div></div>}
+                  {game.impostorAlliance === 'team' && game.impostors.length > 1 && <div className="ally-list"><div className="secret-label">YOUR TEAM</div><div className="mt-2 flex flex-wrap justify-center gap-2">{game.impostors.filter(i => i !== currentPlayerIndex).map(i => <span className="ally-chip" key={i}>{players[i]?.name}</span>)}</div></div>}
                 </> : <>
                   <div className="role-title text-amber-200">{t.crew}</div>
                   <div className="secret-label">{game.impostorAwareness === 'unaware' && privateRole.role === 'impostor' ? 'YOUR SECRET WORD' : t.secret}</div>
@@ -729,7 +732,7 @@ export default function Home() {
         {!revealed && !revealAutoClosed && <p className="muted text-xs">Pindutin at HAWAKAN ang card para makita ang role at word. Bitawan para awtomatikong bumalik.</p>}
         {!revealed && revealAutoClosed && <div className="w-full max-w-[375px] space-y-3 text-center">
           <p className="muted text-xs">Nakatago na ulit ang secret card. Iabot ang device sa susunod na player.</p>
-          <button className="primary-btn w-full" onClick={() => { setRevealAutoClosed(false); if (index + 1 < players.length) setIndex(index + 1); else finishDistribution(); }}>{index + 1 < players.length ? 'SUSUNOD NA PLAYER →' : t.begin}</button>
+          <button className="primary-btn w-full" onClick={() => { setRevealAutoClosed(false); if (index + 1 < distributionOrder.length) setIndex(index + 1); else finishDistribution(); }}>{index + 1 < distributionOrder.length ? 'SUSUNOD NA PLAYER →' : t.begin}</button>
         </div>}
       </div>}
 
@@ -752,7 +755,7 @@ export default function Home() {
           <button onClick={() => alert('Rate App will be available after app-store release.')} className="underline">Rate App · Soon</button>
           <button onClick={() => alert('Restore Purchases is not available because this version has no in-app purchases.')} className="underline">Restore Purchases · Soon</button>
         </div>
-        <div className="text-[10px] tracking-widest text-white/30">SINO ANG IMPOSTOR? · VERSION 2.7.0</div>
+        <div className="text-[10px] tracking-widest text-white/30">SINO ANG IMPOSTOR? · VERSION 2.7.1</div>
       </footer>
     </div>
   </main>;
