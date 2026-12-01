@@ -5,6 +5,7 @@ import { wordPacks } from '../data/words';
 
 const DEFAULT_NAMES = ['Player 1', 'Player 2', 'Player 3', 'Player 4'];
 const TIMER_OPTIONS = [10, 15, 20, 30, 45, 60, 120, 180, 300];
+const HARD_WORDS = new Set(['Tarsier', 'Buwaya', 'Bayanihan', 'Arnis', 'Paliparan', 'Sinigang', 'Kalabaw', 'KBL', 'Pochero', 'Dugong', 'Pangolin', 'Talampas', 'Tangway', 'Entomologo', 'Kartograpo', 'Almires', 'Kudkuran', 'Pahiyas', 'Harana', 'Sepak Takraw', 'Sikaran']);
 const translations = {
   fil: { title: 'SINO ANG IMPOSTOR?', tagline: 'HULAAN. MAGKUNWARI. MANALO.', categories: 'Pumili ng mga kategorya', players: 'Mga Player', add: '+ ADD PLAYER', save: 'SAVE PLAYERS', load: 'Saved Players', groupName: 'Pangalan ng grupo', start: 'SIMULAN ANG LARO', impostors: 'Bilang ng Impostors', info: 'Imp​​ostor information', none: 'Walang clue', clue: 'Category clue', decoy: 'Decoy word', timers: 'Mga Timer', per: 'Timer bawat player', round: 'Timer ng buong clue round', seconds: 'segundo', minutes: 'minuto', noTimer: 'Walang timer', sound: 'Sound effects', autoSkip: 'Auto-skip kapag naubos ang oras', tap: 'PINDUTIN PARA I-REVEAL', hide: 'ITAGO AT IPASA', next: 'SUSUNOD NA PLAYER', discussion: 'CLUE ROUND', first: 'Unang magbibigay ng clue', begin: 'SIMULAN ANG CLUE ROUND', done: 'TAPOS NA ANG TURN', timeUp: 'TIME IS UP!', voting: 'TAPOS NA ANG CLUE ROUND', restart: 'BAGONG LARO', crew: 'CREWMATE KA', impostor: 'IMPOSTOR KA!', secret: 'SECRET WORD', final: 'FINAL GUESS', saveOk: 'Na-save ang player group!' },
   en: { title: 'WHO IS THE IMPOSTER?', tagline: 'GUESS. BLUFF. WIN.', categories: 'Choose categories', players: 'Players', add: '+ ADD PLAYER', save: 'SAVE PLAYERS', load: 'Saved Players', groupName: 'Group name', start: 'START GAME', impostors: 'Number of impostors', info: 'Impostor information', none: 'No clue', clue: 'Category clue', decoy: 'Decoy word', timers: 'Timers', per: 'Per-player timer', round: 'Overall clue round timer', seconds: 'seconds', minutes: 'minutes', noTimer: 'No timer', sound: 'Sound effects', autoSkip: 'Auto-skip when time expires', tap: 'TAP TO REVEAL', hide: 'HIDE AND PASS', next: 'NEXT PLAYER', discussion: 'CLUE ROUND', first: 'First player to give a clue', begin: 'START CLUE ROUND', done: 'END MY TURN', timeUp: 'TIME IS UP!', voting: 'CLUE ROUND FINISHED', restart: 'NEW GAME', crew: 'YOU ARE A CREWMATE', impostor: 'YOU ARE THE IMPOSTOR!', secret: 'SECRET WORD', final: 'FINAL GUESS', saveOk: 'Player group saved!' }
@@ -37,6 +38,8 @@ export default function Home() {
   const t = translations[language];
   const categoryKeys = Object.keys(wordPacks);
   const [selectedCategories, setSelectedCategories] = useState(['pagkain', 'hayop', 'lugar']);
+  const [randomCategory, setRandomCategory] = useState(false);
+  const [wordDifficulty, setWordDifficulty] = useState('random');
   const [names, setNames] = useState(DEFAULT_NAMES);
   const [groupName, setGroupName] = useState('Barkada');
   const [savedGroups, setSavedGroups] = useState([]);
@@ -101,9 +104,12 @@ export default function Home() {
   function startGame() {
     const clean = names.map(n => n.trim()).filter(Boolean);
     if (clean.length < 4 || clean.length > 20) return alert('Kailangan ng 4–20 players.');
-    if (!selectedCategories.length) return alert('Pumili muna ng kahit isang category.');
+    if (!randomCategory && !selectedCategories.length) return alert('Pumili muna ng kahit isang category.');
     if (impostorCount < 1 || impostorCount >= clean.length) return alert('Invalid na bilang ng impostors.');
-    const pool = selectedCategories.flatMap(k => (wordPacks[k]?.words || []).map(w => ({ ...w, category: wordPacks[k].label[language][0].toUpperCase() + wordPacks[k].label[language].slice(1) })));
+    const categoryPool = randomCategory ? categoryKeys : selectedCategories;
+    let pool = categoryPool.flatMap(k => (wordPacks[k]?.words || []).map(w => ({ ...w, category: wordPacks[k].label[language][0].toUpperCase() + wordPacks[k].label[language].slice(1), difficulty: w.difficulty || (HARD_WORDS.has(w.fil) ? 'hard' : 'easy') })));
+    if (wordDifficulty !== 'random') pool = pool.filter(w => w.difficulty === wordDifficulty);
+    if (!pool.length) return alert('Walang salita sa napiling difficulty. Piliin ang Random o ibang category.');
     const chosen = pool[Math.floor(Math.random() * pool.length)];
     const ids = clean.map((_, i) => i).sort(() => Math.random() - 0.5);
     const impostors = new Set(ids.slice(0, impostorCount));
@@ -111,8 +117,10 @@ export default function Home() {
     setGame({
       players: playersData,
       secretWord: chosen,
+      impostorMode,
       impostors: [...impostors],
-      selectedCategories: [...selectedCategories],
+      selectedCategories: [...categoryPool],
+      wordDifficulty,
       impostorAwareness: clean.length > 0 && impostorCount >= 2 ? impostorAwareness : 'aware',
       impostorAlliance: clean.length > 0 && impostorCount >= 2 && impostorAwareness === 'aware' ? impostorAlliance : 'lone',
       eliminationMode
@@ -204,7 +212,8 @@ export default function Home() {
     if (randomWordsOn && game) {
       // Keep the exact same player roles and impostor identities; only rotate the secret word.
       const keys = game.selectedCategories || selectedCategories;
-      const pool = keys.flatMap(k => (wordPacks[k]?.words || []).map(w => ({ ...w, category: wordPacks[k].label[language][0].toUpperCase() + wordPacks[k].label[language].slice(1) })));
+      let pool = keys.flatMap(k => (wordPacks[k]?.words || []).map(w => ({ ...w, category: wordPacks[k].label[language][0].toUpperCase() + wordPacks[k].label[language].slice(1), difficulty: w.difficulty || (HARD_WORDS.has(w.fil) ? 'hard' : 'easy') })));
+      if (game.wordDifficulty && game.wordDifficulty !== 'random') pool = pool.filter(w => w.difficulty === game.wordDifficulty);
       const previousWord = game.secretWord?.[language];
       const freshPool = pool.filter(w => w[language] !== previousWord);
       const choices = freshPool.length ? freshPool : pool;
@@ -219,10 +228,23 @@ export default function Home() {
   function resolveAccusation(correctGuess) {
     if (accusedIndex === null) return;
     const accusedIsImpostor = players[accusedIndex].role === 'impostor';
-    const shouldEliminate = accusedIsImpostor || eliminationMode;
-    const nextEliminated = shouldEliminate ? [...eliminated, accusedIndex] : [...eliminated];
+
+    // A correct Impostor final guess wins immediately. A wrong final guess eliminates
+    // that Impostor in either mode. A wrongly accused Crewmate only gets eliminated
+    // when Elimination Mode is enabled; otherwise the Impostors win immediately.
+    if (accusedIsImpostor && correctGuess) {
+      setFinalResult('impostor');
+      setStage('game-over');
+      return;
+    }
+    if (!accusedIsImpostor && !eliminationMode) {
+      setFinalResult('impostor');
+      setStage('game-over');
+      return;
+    }
+
+    const nextEliminated = [...eliminated, accusedIndex];
     setEliminated(nextEliminated);
-    if (accusedIsImpostor && correctGuess) { setFinalResult('impostor'); setStage('game-over'); return; }
     if (accusedIsImpostor && !correctGuess) {
       const remainingImpostors = players.filter((p,i) => p.role === 'impostor' && !nextEliminated.includes(i)).length;
       if (remainingImpostors === 0) { setFinalResult('crew'); setStage('game-over'); return; }
@@ -243,18 +265,42 @@ export default function Home() {
         <button className="rounded-full border border-white/20 px-3 py-2 text-xs font-bold" onClick={() => setLanguage(language === 'fil' ? 'en' : 'fil')}>{language === 'fil' ? 'EN' : 'TL'}</button>
       </header>}
 
-      {stage === 'home' && <section className="home-screen">
+      {stage === 'home' && <section className="home-screen comic-home">
+        <div className="impostor-wall" aria-hidden="true">{Array.from({length: 8}, (_, i) => <span key={i}>IMPOSTER&nbsp; IMPOSTER&nbsp; IMPOSTER</span>)}</div>
+        <div className="comic-bubble bubble-one">SINO ANG<br/>NAGLILIHIM? <b>?!</b></div>
+        <div className="comic-bubble bubble-two">HUWAG<br/>MAGPAHALATA! <b>💬</b></div>
+        <div className="comic-bubble bubble-three">CLUE LANG...<br/>WALANG REVEAL! <b>👀</b></div>
+        <div className="home-hero-copy"><div className="home-kicker">A SOCIAL DEDUCTION PARTY GAME</div><h1>SINO ANG<br/><span>IMPOSTOR?</span></h1><p>HULAAN · MAGKUNWARI · MANALO</p></div>
         <div className="home-art-wrap">
-          <img src="/joker-detective.png" alt="Sino ang Impostor masked detective logo" className="home-art"/>
+          <div className="eye-glow" aria-hidden="true"></div>
+          <img src="/joker-detective.png" alt="Masked Impostor detective" className="home-art"/>
         </div>
-        <button className="home-start-btn" onClick={() => setStage('setup')}>
-          <span>SIMULAN NA</span><span className="home-start-arrow" aria-hidden="true">➜</span>
-        </button>
+        <div className="home-actions">
+          <button className="home-start-btn" onClick={() => setStage('setup')}><span>SIMULAN NA</span><span className="home-start-arrow" aria-hidden="true">➜</span></button>
+          <button className="home-how-btn" onClick={() => setStage('how-to-play')}>❔ PAANO LARUIN?</button>
+          <div className="online-coming"><span>🌐</span> ONLINE MODE <b>COMING SOON</b></div>
+        </div>
+      </section>}
+
+      {stage === 'how-to-play' && <section className="panel how-to-panel space-y-4">
+        <div className="flex items-center justify-between"><div><div className="comic-burst-label">PLAYER GUIDE</div><h1 className="section-title">PAANO LARUIN?</h1></div><button className="secondary-btn" onClick={() => setStage('home')}>← HOME</button></div>
+        <p className="muted">Basahin ang mga hakbang bago magsimula. Ipasa ang cellphone nang palihim sa bawat player.</p>
+        <div className="how-step"><span className="how-icon">👥</span><div><b>1. IHANDA ANG MGA PLAYER</b><p>Maglagay ng 4–20 pangalan. Pumili ng categories at bilang ng Impostors.</p></div></div>
+        <div className="how-step"><span className="how-icon">🃏</span><div><b>2. SILIPIN ANG SECRET CARD</b><p>Hawakan ang card para makita ang role at secret word o clue. Bitawan para maitago ulit. Huwag ipakita sa iba.</p></div></div>
+        <div className="how-step"><span className="how-icon">🗣️</span><div><b>3. MAGBIGAY NG CLUE</b><p>Sa random na pagkakasunod-sunod, magbigay ng clue tungkol sa salita. Huwag sabihin nang direkta ang secret word.</p></div></div>
+        <div className="how-step"><span className="how-icon">🗳️</span><div><b>4. BUMOTO</b><p>Bawat player ay boboto kung sino ang pinaghihinalaang Impostor. Kailangan ng 2 o higit pang boto para magkaroon ng majority.</p></div></div>
+        <div className="how-step"><span className="how-icon">🏆</span><div><b>5. HULAAN AT MANALO</b><p>Kung tama ang hinala, maaaring subukan ng Impostor ang Final Guess. Sa Elimination Mode, matatanggal ang mga naboto at magpapatuloy ang round.</p></div></div>
+        <div className="how-step"><span className="how-icon">⏱️</span><div><b>6. TIMER AT RANDOM WORDS</b><p>Puwedeng gumamit ng timer o wala. Kapag naka-enable ang Random Words, puwedeng magpalit ang secret word kada bagong round.</p></div></div>
+        <button className="primary-btn w-full" onClick={() => setStage('setup')}>NAINTINDIHAN KO — SIMULAN NA →</button>
       </section>}
 
       {stage === 'setup' && <div className="space-y-5 pb-8">
         <section className="panel space-y-4"><div><h1 className="section-title">{t.categories}</h1><p className="muted">Puwedeng pumili ng higit sa isang category.</p></div>
-          <div className="grid grid-cols-2 gap-2">{categoryKeys.map(key => <label key={key} className={`check-card ${selectedCategories.includes(key) ? 'check-card-active' : ''}`}><input type="checkbox" checked={selectedCategories.includes(key)} onChange={() => toggleCategory(key)}/><span>{wordPacks[key].label[language]}</span></label>)}</div>
+          <label className={`check-card random-category-card ${randomCategory ? 'check-card-active' : ''}`}><input type="checkbox" checked={randomCategory} onChange={e => setRandomCategory(e.target.checked)}/><span>🎲 RANDOM CATEGORY <small className="block muted">Pumili ng salita mula sa lahat ng category</small></span></label>
+          <div className={`grid grid-cols-2 gap-2 ${randomCategory ? 'opacity-50' : ''}`}>{categoryKeys.map(key => <label key={key} className={`check-card ${selectedCategories.includes(key) ? 'check-card-active' : ''}`}><input type="checkbox" checked={selectedCategories.includes(key)} disabled={randomCategory} onChange={() => toggleCategory(key)}/><span>{wordPacks[key].label[language]}</span></label>)}</div>
+          <div className="difficulty-picker"><div className="comic-burst-label">WORD DIFFICULTY</div><div className="grid grid-cols-3 gap-2">
+            {[['random','🎲 RANDOM'],['easy','🟢 MADALI'],['hard','🔥 MAHIRAP']].map(([value,label]) => <button type="button" key={value} onClick={() => setWordDifficulty(value)} className={`difficulty-chip ${wordDifficulty === value ? 'difficulty-chip-active' : ''}`}>{label}</button>)}
+          </div><p className="muted text-xs">Ang difficulty ay tumutukoy sa hirap hulaan o bigyan ng clue ang salita.</p></div>
           <button className="text-left text-xs font-bold text-amber-200 underline" onClick={() => setSelectedCategories(selectedCategories.length === categoryKeys.length ? [] : categoryKeys)}> {selectedCategories.length === categoryKeys.length ? 'Clear all' : 'Select all categories'} </button>
         </section>
         <section className="panel space-y-4"><div className="flex items-center justify-between"><h2 className="section-title">{t.players} ({names.length})</h2><span className="muted text-xs">4–20 players</span></div>
@@ -288,7 +334,7 @@ export default function Home() {
         <section className="panel space-y-4">
           <div><div className="comic-burst-label">SURVIVAL RULES</div><h2 className="section-title">☠️ ELIMINATION MODE</h2></div>
           <label className="option-row justify-between"><span><strong>Enable Elimination Mode</strong><small className="block muted mt-1">Kapag may unique majority vote, matatanggal ang napiling player kahit Crewmate. Unti-unting mababawasan ang natitirang players.</small></span><input type="checkbox" checked={eliminationMode} onChange={e => setEliminationMode(e.target.checked)}/></label>
-          <p className="muted text-xs">{eliminationMode ? 'ON: Every valid majority vote eliminates the accused player. If OFF, a wrongly accused Crewmate returns next round.' : 'OFF: Hindi matatanggal ang Crewmate kapag maling hinala; ang Impostor lang ang maaaring ma-eliminate.'}</p>
+          <p className="muted text-xs">{eliminationMode ? 'ON: Every valid majority vote eliminates the accused player, kasama ang Crewmate. OFF: Kapag Crewmate ang maling naboto, GAME OVER at panalo ang Impostors.' : 'OFF: Hindi matatanggal ang Crewmate kapag maling hinala; ang Impostor lang ang maaaring ma-eliminate.'}</p>
         </section>
         <section className="panel space-y-4"><h2 className="section-title">{t.timers}</h2>
           <div className="option-row justify-between"><span>{t.per}</span><input type="checkbox" checked={perTimerOn} onChange={e => setPerTimerOn(e.target.checked)}/></div>
@@ -363,7 +409,7 @@ export default function Home() {
 
       {stage === 'round-ready' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ALL PLAYERS HAVE SEEN THEIR ROLE · {randomWordsOn ? 'RANDOM WORDS ON' : 'CLASSIC WORD'}</div><h2 className="section-title">{t.discussion}</h2><div className="rounded-2xl bg-rose-600 p-5 text-white"><div className="text-sm opacity-80">{t.first}</div><div className="mt-2 text-3xl font-black">{players[firstPlayer]?.name}</div><div className="mt-1 text-xs">Randomly selected</div></div><div className="grid grid-cols-2 gap-3 text-left"><div className="stat-card"><div className="muted text-xs">Per player</div><strong>{perTimerOn ? formatTime(perSeconds) : t.noTimer}</strong></div><div className="stat-card"><div className="muted text-xs">Whole round</div><strong>{roundTimerOn ? formatTime(roundSeconds) : t.noTimer}</strong></div></div><button className="primary-btn w-full" onClick={beginRound}>{t.begin}</button></div>}
 
-      {stage === 'clues' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">{t.discussion} · PLAYER {turnIndex + 1}/{players.length}</div><div className="rounded-2xl bg-rose-600 p-6 text-white"><div className="text-xs tracking-widest opacity-80">CURRENT PLAYER</div><h2 className="mt-2 text-3xl font-black">{activePlayer?.name}</h2><p className="mt-2 text-sm">Ikaw na ang magbigay ng clue!</p></div><div className="grid grid-cols-2 gap-3"><div className="stat-card"><div className="muted text-xs">Per-player timer</div><div className={`timer-value ${perRemaining <= 5 && perTimerOn ? 'text-rose-300' : ''}`}>{perTimerOn ? formatTime(perRemaining) : '—'}</div></div><div className="stat-card"><div className="muted text-xs">Round timer</div><div className={`timer-value ${roundRemaining <= 10 && roundTimerOn ? 'text-rose-300' : ''}`}>{roundTimerOn ? formatTime(roundRemaining) : '—'}</div></div></div>{timeoutNotice && <div className="font-bold text-rose-300">{t.timeUp}</div>}<button className="primary-btn w-full" onClick={() => nextTurn(false)}>{t.done} →</button><p className="muted text-xs">Kapag nag-zero ang timer, mag-a-alarm. {autoSkip ? 'Automatic na mag-skip.' : 'Hintayin ang manual next.'}</p></div>}
+      {stage === 'clues' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">{t.discussion} · PLAYER {turnIndex + 1}/{turnOrder.length}</div><div className="rounded-2xl bg-rose-600 p-6 text-white"><div className="text-xs tracking-widest opacity-80">CURRENT PLAYER</div><h2 className="mt-2 text-3xl font-black">{activePlayer?.name}</h2><p className="mt-2 text-sm">Ikaw na ang magbigay ng clue!</p></div><div className="grid grid-cols-2 gap-3"><div className="stat-card"><div className="muted text-xs">Per-player timer</div><div className={`timer-value ${perRemaining <= 5 && perTimerOn ? 'text-rose-300' : ''}`}>{perTimerOn ? formatTime(perRemaining) : '—'}</div></div><div className="stat-card"><div className="muted text-xs">Round timer</div><div className={`timer-value ${roundRemaining <= 10 && roundTimerOn ? 'text-rose-300' : ''}`}>{roundTimerOn ? formatTime(roundRemaining) : '—'}</div></div></div>{timeoutNotice && <div className="font-bold text-rose-300">{t.timeUp}</div>}<button className="primary-btn w-full" onClick={() => nextTurn(false)}>{t.done} →</button><p className="muted text-xs">Kapag nag-zero ang timer, mag-a-alarm. {autoSkip ? 'Automatic na mag-skip.' : 'Hintayin ang manual next.'}</p></div>}
       {stage === 'timeout' && <div className="panel my-auto space-y-4 text-center"><div className="text-5xl">⏰</div><h2 className="text-2xl font-black text-rose-300">{t.timeUp}</h2><p className="muted">{activePlayer?.name}, tapos na ang oras mo.</p><button className="primary-btn w-full" onClick={() => nextTurn(true)}>{t.next}</button></div>}
       {stage === 'round-end' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ROUND {roundNumber} · {players.length - eliminated.length} PLAYERS REMAINING</div><h2 className="section-title">VOTING ROOM</h2><p className="muted">Clue timer is paused. Bawat natitirang player ay boboto nang palihim. Random ang unang boboto.</p><div className="rounded-2xl bg-rose-600 p-5 text-white"><div className="text-xs tracking-widest">UNANG BOBOTO</div><div className="mt-2 text-3xl font-black">{players[voterOrder[0]]?.name || 'Random Player'}</div></div><button className="primary-btn w-full" onClick={openVoting}>PUMASOK SA VOTING ROOM →</button></div>}
       {stage === 'voting' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ROUND {roundNumber} · VOTING ROOM</div><h2 className="section-title">{players[voterOrder[voterIndex]]?.name}, IKAW ANG BOBOTO</h2><div className="stat-card"><div className="muted text-xs">ORAS NG PAGBOBOTO</div><div className={`timer-value ${voteRemaining <= 5 ? 'text-rose-300' : ''}`}>{voteTimerOn ? formatTime(voteRemaining) : 'WALANG TIMER'}</div><div className="muted text-xs">{voteTimerOn && voteRemaining <= 5 ? 'TIK... TIK... TIK...' : 'Pumili ng isang player o mag-skip.'}</div></div><div className="grid grid-cols-1 gap-2">{players.map((p,i) => !eliminated.includes(i) && i !== voterOrder[voterIndex] && <button key={i} className={`option-row justify-center ${voteChoice === i ? 'border-amber-300 bg-amber-300/10' : ''}`} onClick={() => setVoteChoice(i)}>{p.name}</button>)}</div><button className="primary-btn w-full" disabled={voteChoice === ''} onClick={() => submitVote(voteChoice)}>ISUMITE ANG BOTO</button><button className="secondary-btn w-full" onClick={() => submitVote(null)}>SKIP / WALANG BOTO</button><div className="muted text-xs">Voter {voterIndex + 1} of {voterOrder.length}. Hindi ipinapakita ang kasalukuyang tally.</div></div>}
@@ -371,7 +417,7 @@ export default function Home() {
       {stage === 'no-majority' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">⚖️</div><div className="eyebrow">ROUND {roundNumber} RESULT</div><h2 className="text-2xl font-black">WALANG MAYORYANG BOTO</h2><p className="muted">Kailangan ng hindi bababa sa 2 boto at dapat walang tabla sa pinakamataas na boto. Walang matatanggal. Magpapatuloy ang laro sa susunod na round.</p><div className="space-y-2 text-left">{voteTally.map(([i,n]) => <div className="stat-card flex justify-between" key={i}><span>{players[i]?.name}</span><strong>{n} vote{n===1?'':'s'}</strong></div>)}</div><button className="primary-btn w-full" onClick={nextClueRound}>SIMULAN ANG ROUND {roundNumber + 1} →</button></div>}
       {stage === 'accused' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ROUND {roundNumber} · PINAKAMARAMING BOTO</div><div className="text-5xl">🎭</div><h2 className="text-3xl font-black">{players[accusedIndex]?.name}</h2><p className="muted">Siya ang may pinakamaraming boto ({voteTally.find(([i]) => i === accusedIndex)?.[1] || 0} votes). Siya ba ang impostor?</p>{players[accusedIndex]?.role === 'impostor' ? <><div className="rounded-2xl border border-rose-400/40 bg-rose-950/40 p-4"><div className="text-2xl font-black text-rose-200">IMPOSTOR!</div><p className="muted mt-2">May huling pagkakataon siyang hulaan ang secret word.</p></div><input className="field" placeholder={t.final} value={finalGuess} onChange={e => setFinalGuess(e.target.value)}/><button className="primary-btn w-full" onClick={() => resolveAccusation(finalGuess.trim().toLocaleLowerCase() === game.secretWord[language].toLocaleLowerCase())}>SUBMIT FINAL GUESS</button><button className="secondary-btn w-full" onClick={() => resolveAccusation(false)}>SKIP FINAL GUESS</button></> : <><div className="rounded-2xl bg-slate-800 p-4"><div className="text-xl font-black">HINDI SIYA IMPOSTOR</div><p className="muted mt-1">Crewmate ang natanggal.</p></div><button className="primary-btn w-full" onClick={() => resolveAccusation(false)}>CONTINUE TO NEXT ROUND</button></>}</div>}
       {stage === 'game-over' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">🏆</div><div className="eyebrow">GAME OVER · ROUND {roundNumber}</div><h2 className="text-3xl font-black">{finalResult === 'impostor' ? 'IMPOSTORS WIN!' : 'CREWMATES WIN!'}</h2><p className="muted">Secret word: <strong className="text-white">{game.secretWord[language]}</strong></p><div className="space-y-2 text-left">{players.map((p,i) => <div key={i} className="stat-card flex justify-between"><span>{p.name}</span><strong>{eliminated.includes(i) ? 'ELIMINATED' : p.role.toUpperCase()}</strong></div>)}</div><button className="primary-btn w-full" onClick={reset}>{t.restart}</button></div>}
-      <footer className="mt-auto pt-8 text-center text-[10px] tracking-widest text-white/35">SINO ANG IMPOSTOR? · VERSION 1.7.0</footer>
+      <footer className="mt-auto pt-8 text-center text-[10px] tracking-widest text-white/35">SINO ANG IMPOSTOR? · VERSION 2.3.0</footer>
     </div>
   </main>;
 }

@@ -53,3 +53,21 @@ See `CHANGELOG-V1.9.md`.
 ## Version 2.0.0
 Corrected the mirrored reveal by rotating an inner two-sided card flipper instead of rotating the whole card and its text. Preserves hold-to-reveal and flip-back-on-release.
 See `CHANGELOG-V2.0.md`.
+
+
+## Version 2.1.0 — Clue setting fix
+The selected Impostor information mode is now saved into the active game state. Category clue and Decoy can therefore render on the private Impostor card as selected in Game Setup. See `CHANGELOG-V2.1.md`.
+
+
+## Version 2.2.0 — Voting and Elimination rules
+- Non-Elimination Mode: a wrong majority accusation of a Crewmate ends the game immediately; Impostors win.
+- Elimination Mode: the accused player is removed from future clue turns and voting; no further clue turn or per-player timer is assigned to eliminated players.
+See `CHANGELOG-V2.2.md`.
+
+
+## Version 2.3.0
+- Comic-book home screen with animated eye glow, repeated IMPOSTER backdrop, and speech bubbles.
+- Added Tagalog How to Play guide with icons.
+- Added Random Category and Random / Easy / Hard word difficulty selection, with hard-word entries represented across all starter categories.
+- Online multiplayer is marked Coming Soon and is not active in this local pass-and-play release.
+See `CHANGELOG-V2.3.md`.

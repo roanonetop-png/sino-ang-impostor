@@ -15,3 +15,5 @@ VERSION 1.8 UPDATE
 - Ensure public/joker-detective.png and public/app-icon.png are uploaded.
 - Ensure public/manifest.webmanifest and app/layout.jsx are replaced.
 - Commit to the main branch and wait for the Vercel deployment to finish.
+
+Version 2.3.0: upload the extracted contents, replacing existing files, then commit to main. Online mode is only marked Coming Soon; it is not a live multiplayer feature.
