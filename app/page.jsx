@@ -305,7 +305,7 @@ export default function Home() {
       {stage === 'cards' && currentPlayer && <div className="flex flex-1 flex-col items-center justify-center gap-5 pb-8">
         <div className="text-center"><div className="eyebrow">SECRET ROLE DISTRIBUTION · {index + 1}/{players.length}</div><h2 className="mt-2 text-2xl font-extrabold">{currentPlayer.name}</h2><p className="muted mt-1">Iabot ang cellphone sa player na ito. Siguraduhing walang ibang nakakakita.</p></div>
         <div
-          className={`playing-card card-stage ${revealed ? 'card-stage-revealed' : ''} ${revealClosing ? 'card-stage-closing' : ''}`}
+          className="playing-card card-stage"
           role="group"
           aria-label="Private role card"
           onPointerDown={(event) => {
@@ -320,28 +320,39 @@ export default function Home() {
           onPointerCancel={() => { if (revealed && !revealClosing) setRevealClosing(true); }}
           onContextMenu={(event) => event.preventDefault()}
         >
-          <div className="card-corner">♠</div>
-          {!revealed ? <div className="card-front-hitarea" aria-label="Hold to reveal secret role">
-            <div className="card-mark"><DetectiveMark/></div><div className="card-name">{currentPlayer.name}</div><div className="card-hint">TAP TO REVEAL</div>
-          </div> : <div className="card-secret-face">
-            <div className="reveal-card-face"><DetectiveMark/></div>
-            <div className="eyebrow">PRIVATE · {currentPlayer.name}</div>
-            {privateRole.role === 'impostor' && game.impostorAwareness !== 'unaware' ? <>
-              <div className="role-title text-rose-300">IMPOSTOR KA!</div>
-              {game.impostorMode === 'category' && <><div className="secret-label">YOUR CLUE</div><div className="secret-word">{game.secretWord.clue?.[language] || game.secretWord.category}</div></>}
-              {game.impostorMode === 'decoy' && <><div className="secret-label">DECOY WORD</div><div className="secret-word">{game.secretWord.decoy[language]}</div></>}
-              {game.impostorMode === 'none' && <p className="muted mt-3">Wala kang clue. Makinig nang mabuti!</p>}
-              {game.impostorAlliance === 'team' && game.impostors.length > 1 && <div className="ally-list"><div className="secret-label">YOUR TEAM</div><div className="mt-2 flex flex-wrap justify-center gap-2">{game.impostors.filter(i => i !== index).map(i => <span className="ally-chip" key={i}>{players[i]?.name}</span>)}</div></div>}
-            </> : <>
-              <div className="role-title text-amber-200">{t.crew}</div>
-              <div className="secret-label">{game.impostorAwareness === 'unaware' && privateRole.role === 'impostor' ? 'YOUR SECRET WORD' : t.secret}</div>
-              <div className="secret-word">{game.secretWord[language]}</div>
-              {game.impostorAwareness === 'unaware' && privateRole.role === 'impostor' && <p className="muted mt-3 text-xs">Magbigay ng clue gaya ng normal na player. Hindi ipinapakita ang iyong hidden role.</p>}
-            </>}
-            <p className="muted mt-4 text-xs">Huwag ipakita ang screen sa ibang players.</p>
-            <button className="secondary-btn mt-4 w-full" onClick={() => setRevealClosing(true)}>ITAGO ANG CARD</button>
-          </div>}
-          <div className="card-corner bottom">♠</div>
+          <div className={`card-flipper ${revealed && !revealClosing ? 'is-flipped' : ''}`}>
+            <div className="card-face card-front-face">
+              <div className="card-corner">♠</div>
+              <div className="card-front-hitarea" aria-label="Hold to reveal secret role">
+                <div className="card-mark"><DetectiveMark/></div>
+                <div className="card-name">{currentPlayer.name}</div>
+                <div className="card-hint">HOLD TO REVEAL</div>
+              </div>
+              <div className="card-corner bottom">♠</div>
+            </div>
+            <div className="card-face card-back-face">
+              <div className="card-corner">♠</div>
+              <div className="card-secret-face">
+                <div className="reveal-card-face"><DetectiveMark/></div>
+                <div className="eyebrow">PRIVATE · {currentPlayer.name}</div>
+                {privateRole.role === 'impostor' && game.impostorAwareness !== 'unaware' ? <>
+                  <div className="role-title text-rose-300">IMPOSTOR KA!</div>
+                  {game.impostorMode === 'category' && <><div className="secret-label">YOUR CLUE</div><div className="secret-word">{game.secretWord.clue?.[language] || game.secretWord.category}</div></>}
+                  {game.impostorMode === 'decoy' && <><div className="secret-label">DECOY WORD</div><div className="secret-word">{game.secretWord.decoy[language]}</div></>}
+                  {game.impostorMode === 'none' && <p className="muted mt-3">Wala kang clue. Makinig nang mabuti!</p>}
+                  {game.impostorAlliance === 'team' && game.impostors.length > 1 && <div className="ally-list"><div className="secret-label">YOUR TEAM</div><div className="mt-2 flex flex-wrap justify-center gap-2">{game.impostors.filter(i => i !== index).map(i => <span className="ally-chip" key={i}>{players[i]?.name}</span>)}</div></div>}
+                </> : <>
+                  <div className="role-title text-amber-200">{t.crew}</div>
+                  <div className="secret-label">{game.impostorAwareness === 'unaware' && privateRole.role === 'impostor' ? 'YOUR SECRET WORD' : t.secret}</div>
+                  <div className="secret-word">{game.secretWord[language]}</div>
+                  {game.impostorAwareness === 'unaware' && privateRole.role === 'impostor' && <p className="muted mt-3 text-xs">Magbigay ng clue gaya ng normal na player. Hindi ipinapakita ang iyong hidden role.</p>}
+                </>}
+                <p className="muted mt-4 text-xs">Huwag ipakita ang screen sa ibang players.</p>
+                <button className="secondary-btn mt-4 w-full" onClick={() => setRevealClosing(true)}>ITAGO ANG CARD</button>
+              </div>
+              <div className="card-corner bottom">♠</div>
+            </div>
+          </div>
         </div>
         {!revealed && !revealAutoClosed && <p className="muted text-xs">Pindutin at HAWAKAN ang card para makita ang role at word. Bitawan para awtomatikong bumalik.</p>}
         {!revealed && revealAutoClosed && <div className="w-full max-w-[375px] space-y-3 text-center">

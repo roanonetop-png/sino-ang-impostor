@@ -48,3 +48,8 @@ Push the project files to the existing GitHub repository and let Vercel deploy t
 - Fixed hidden back-face rendering caused by conflicting 3D transforms.
 - Fixed Impostor clue display to show the actual clue text rather than the category.
 See `CHANGELOG-V1.9.md`.
+
+
+## Version 2.0.0
+Corrected the mirrored reveal by rotating an inner two-sided card flipper instead of rotating the whole card and its text. Preserves hold-to-reveal and flip-back-on-release.
+See `CHANGELOG-V2.0.md`.
