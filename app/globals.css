@@ -382,3 +382,33 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
 @media (prefers-reduced-motion:reduce) {
  .eye-glow,.comic-home .home-art { animation:none; }
 }
+
+
+/* V2.4.1 — comic burst labels fit cleanly on narrow phone screens */
+.comic-sticker {
+  display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+  width:clamp(88px,25vw,112px); height:clamp(82px,23vw,104px);
+  padding:10px 15px; overflow:visible; box-sizing:border-box;
+  color:#fff; background:#ed233f; border:3px solid #111;
+  clip-path:polygon(50% 0%,61% 19%,82% 8%,82% 30%,100% 40%,83% 55%,96% 78%,69% 77%,57% 100%,43% 80%,18% 94%,21% 68%,0 55%,19% 39%,11% 16%,38% 22%);
+  transform:rotate(7deg); font-family:'Bangers',Impact,sans-serif;
+  font-size:clamp(.78rem,3vw,1.05rem); line-height:.95; letter-spacing:.025em;
+  text-align:center; white-space:normal; overflow-wrap:anywhere;
+  text-shadow:2px 2px 0 #111, -1px -1px 0 #111;
+}
+.comic-feature-panel .flex.items-center.justify-between { min-width:0; }
+.comic-feature-panel .comic-sticker { margin-inline:4px; }
+@media (max-width:360px) {
+  .comic-sticker { width:82px; height:78px; padding:8px 12px; font-size:.74rem; }
+}
+
+
+/* V2.5 — icon-led comic category picker */
+.category-check-card { position:relative; min-height:84px; display:flex; align-items:center; gap:10px; padding:12px 10px; overflow:hidden; cursor:pointer; }
+.category-check-card input { position:absolute; opacity:0; width:1px; height:1px; }
+.category-icon { flex:0 0 34px; display:grid; place-items:center; width:34px; height:34px; border:2px solid #09090d; border-radius:9px; background:#ffcf45; color:#15131a; font-size:1.35rem; line-height:1; box-shadow:2px 2px 0 #09090d; }
+.category-name { flex:1; min-width:0; font-family:'Bangers',Impact,sans-serif; font-size:1.02rem; letter-spacing:.035em; line-height:1.12; overflow-wrap:anywhere; }
+.category-checkmark { flex:0 0 22px; display:grid; place-items:center; width:22px; height:22px; border:2px solid currentColor; border-radius:6px; font-size:.8rem; font-weight:1000; }
+.category-check-card:has(input:checked) .category-checkmark { background:#ffcf45; color:#15131a; border-color:#ffcf45; }
+.category-check-card:has(input:focus-visible) { outline:3px solid #fff; outline-offset:2px; }
+@media (max-width:360px) { .category-check-card { gap:7px; padding:10px 7px; } .category-icon { flex-basis:29px; width:29px; height:29px; font-size:1.15rem; } .category-name { font-size:.92rem; } }

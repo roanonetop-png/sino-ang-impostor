@@ -112,7 +112,7 @@ export default function Home() {
     { icon: '🗣️', title: 'TRUTH', detail: 'Sagutin nang tapat ang isang tanong.' },
     { icon: '🎭', title: 'DARE', detail: 'Gumawa ng ligtas at nakakatawang hamon.' },
     { icon: '🎲', title: 'IKAW ANG PIPILI', detail: 'Pumili ng Truth, Dare, o Pass.' },
-    { icon: '⏭️', title: 'PASS', detail: 'Walang parusa. Ikaw ang susunod na mag-roll.' },
+    { icon: '🛡️', title: 'LIGTAS KA!', detail: 'Walang challenge sa round na ito. Ikaw ang ligtas—ipasa ang dice sa susunod na player.' },
     { icon: '🥤', title: 'OPTIONAL SIP', detail: 'Kung umiinom ka, isang maliit na higop lang o piliing mag-pass.' }
   ];
   const truthPrompts = [
@@ -140,8 +140,24 @@ export default function Home() {
     setPartyRoll(result);
     setPartyPrompt(null);
   }
+  const wildTruthPrompts = [
+    'Ano ang pinaka-OA mong ginawa para mapansin ng crush mo?',
+    'Sino rito ang pinaka-posibleng maging meme at bakit?',
+    'Ano ang pinaka-kalokohang dahilan kung bakit ka nahuli?',
+    'Kung may award ang barkada sa pagiging late, sino ang champion?',
+    'Ikuwento ang pinaka-funny mong sablay sa isang lakad.'
+  ];
+  const wildDarePrompts = [
+    'Mag-deliver ng 10-second teleserye breakup scene na sobrang dramatic.',
+    'Mag-rap ng pangalan ng lahat ng players na parang battle intro.',
+    'Mag-pose na parang action-movie poster at bigyan ito ng title.',
+    'Gayahin ang announcer ng boxing match habang ipinapakilala ang player sa kanan.',
+    'Magbigay ng fake campaign speech para maging President ng Barkada.'
+  ];
   function rollTruthOrDare(kind) {
-    const prompts = kind === 'truth' ? truthPrompts : darePrompts;
+    const prompts = kind === 'truth'
+      ? (partyIntensity === 'wild' ? wildTruthPrompts : truthPrompts)
+      : (partyIntensity === 'wild' ? wildDarePrompts : darePrompts);
     setPartyPrompt({ kind, text: prompts[Math.floor(Math.random() * prompts.length)] });
   }
   function startGame() {
@@ -340,7 +356,7 @@ export default function Home() {
       {stage === 'setup' && <div className="space-y-5 pb-8">
         <section className="panel space-y-4"><div><h1 className="section-title">{t.categories}</h1><p className="muted">Puwedeng pumili ng higit sa isang category.</p></div>
           <label className={`check-card random-category-card ${randomCategory ? 'check-card-active' : ''}`}><input type="checkbox" checked={randomCategory} onChange={e => setRandomCategory(e.target.checked)}/><span>🎲 RANDOM CATEGORY <small className="block muted">Pumili ng salita mula sa lahat ng category</small></span></label>
-          <div className={`grid grid-cols-2 gap-2 ${randomCategory ? 'opacity-50' : ''}`}>{categoryKeys.map(key => <label key={key} className={`check-card ${selectedCategories.includes(key) ? 'check-card-active' : ''}`}><input type="checkbox" checked={selectedCategories.includes(key)} disabled={randomCategory} onChange={() => toggleCategory(key)}/><span>{wordPacks[key].label[language]}</span></label>)}</div>
+          <div className={`grid grid-cols-2 gap-2 ${randomCategory ? 'opacity-50' : ''}`}>{categoryKeys.map(key => <label key={key} className={`check-card category-check-card ${selectedCategories.includes(key) ? 'check-card-active' : ''}`}><input type="checkbox" checked={selectedCategories.includes(key)} disabled={randomCategory} onChange={() => toggleCategory(key)}/><span className="category-icon" aria-hidden="true">{wordPacks[key].icon || '🎯'}</span><span className="category-name">{wordPacks[key].label[language]}</span><span className="category-checkmark" aria-hidden="true">{selectedCategories.includes(key) ? '✓' : '+'}</span></label>)}</div>
           <div className="difficulty-picker"><div className="comic-burst-label">WORD DIFFICULTY</div><div className="grid grid-cols-3 gap-2">
             {[['random','🎲 RANDOM'],['easy','🟢 MADALI'],['hard','🔥 MAHIRAP']].map(([value,label]) => <button type="button" key={value} onClick={() => setWordDifficulty(value)} className={`difficulty-chip ${wordDifficulty === value ? 'difficulty-chip-active' : ''}`}>{label}</button>)}
           </div><p className="muted text-xs">Ang difficulty ay tumutukoy sa hirap hulaan o bigyan ng clue ang salita.</p></div>
@@ -358,14 +374,14 @@ export default function Home() {
         </section>
         <section className="panel comic-feature-panel space-y-3">
           <div className="flex items-center justify-between gap-3"><div><div className="comic-burst-label">BARKADA SPECIAL</div><h2 className="section-title">🍻 INUMAN / PARTY MODE</h2></div><span className="comic-sticker">BARKADA!</span></div>
-          <label className="option-row justify-between"><span><strong>I-enable ang Party Mode</strong><small className="block muted mt-1">Magbubukas ng Dice Roll at Truth or Dare. Optional ang anumang inuman prompt.</small></span><input type="checkbox" checked={partyMode} onChange={e => setPartyMode(e.target.checked)}/></label>
+          <label className="option-row justify-between"><span><strong>I-enable ang Party Mode</strong><small className="block muted mt-1">Pagkatapos ng game, lalabas ang Dice Roll, Truth or Dare at barkada challenges.</small></span><input type="checkbox" checked={partyMode} onChange={e => setPartyMode(e.target.checked)}/></label>
           {partyMode && <>
             <label className="block text-sm font-semibold">Party vibe
               <select className="field mt-2" value={partyIntensity} onChange={e => setPartyIntensity(e.target.value)}>
                 <option value="light">Light / Chill</option><option value="wild">Barkada / Mas Makulit</option>
               </select>
             </label>
-            <p className="muted text-xs">Walang sapilitang inom, shots, chugging, o parusang alak. Puwedeng mag-PASS anumang oras. May tubig at non-alcoholic options.</p>
+            <p className="muted text-xs">Barkada fun lang. Ang anumang alcohol prompt ay para lamang sa legal-age adults at boluntaryo; puwedeng piliin ang tubig o non-alcoholic drink. Walang shots, chugging, o pamimilit.</p>
             <button type="button" className="secondary-btn w-full" onClick={openPartyTools}>🎲 BUKSAN ANG PARTY TOOLS</button>
           </>}
         </section>
@@ -429,7 +445,7 @@ export default function Home() {
       {stage === 'party-tools' && <section className="panel my-auto space-y-5 text-center">
         <div className="flex items-center justify-between"><div className="comic-burst-label">TROPANG MGA LASENGGERO 😂</div><button className="secondary-btn" onClick={() => setStage(partyReturnStage)}>← BALIK</button></div>
         <h1 className="section-title">🍻 BARKADA PARTY TOOLS</h1>
-        <p className="muted text-sm">Pang-good vibes lang. Optional ang lahat—puwedeng mag-pass anumang oras.</p>
+        <p className="muted text-sm">Pang-good vibes lang. Pumili ng challenge na komportable ang lahat. Ang anumang inuman prompt ay para lamang sa legal-age adults at hindi sapilitan.</p>
         <div className="rounded-2xl border border-amber-300/30 bg-black/30 p-5 space-y-3">
           <div className="text-5xl">{partyRoll?.icon || '🎲'}</div>
           <div className="text-xl font-black text-amber-200">{partyRoll?.title || 'ROLL THE DICE!'}</div>
@@ -441,7 +457,7 @@ export default function Home() {
           <button className="secondary-btn py-4" onClick={() => rollTruthOrDare('dare')}>🎭 DARE</button>
         </div>
         {partyPrompt && <div className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-5"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p><button className="secondary-btn mt-4 w-full" onClick={() => setPartyPrompt(null)}>DONE / NEXT</button></div>}
-        <div className="rounded-xl bg-white/5 p-3 text-left text-xs text-white/70">🥤 Kung may umiinom, panatilihing optional at katamtaman. Walang shots o chugging. Maghanda ng tubig at snacks. Puwedeng pumili ng soft drink o tubig.</div>
+        <div className="rounded-xl bg-white/5 p-3 text-left text-xs text-white/70">🥤 Kung may legal-age adult na kusang pipili ng alcoholic drink, panatilihing katamtaman. Walang shots o chugging. Maghanda ng tubig at snacks; laging puwedeng soft drink o tubig.</div>
       </section>}
 
       {stage === 'cards' && currentPlayer && <div className="flex flex-1 flex-col items-center justify-center gap-5 pb-8">
@@ -512,7 +528,7 @@ export default function Home() {
       {stage === 'vote-suspense' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ROUND {roundNumber} · VOTING RESULT</div><div className="text-5xl">🃏</div><h2 className="text-3xl font-black tracking-wide">SINO KAYA SIYA?</h2><p className="muted">Tapos na ang botohan. Handa ka na bang malaman ang resulta?</p><button className="primary-btn w-full" onClick={() => setStage(voteOutcome === 'majority' ? 'accused' : 'no-majority')}>IPAKITA ANG RESULTA</button></div>}
       {stage === 'no-majority' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">⚖️</div><div className="eyebrow">ROUND {roundNumber} RESULT</div><h2 className="text-2xl font-black">WALANG MAYORYANG BOTO</h2><p className="muted">Kailangan ng hindi bababa sa 2 boto at dapat walang tabla sa pinakamataas na boto. Walang matatanggal. Magpapatuloy ang laro sa susunod na round.</p><div className="space-y-2 text-left">{voteTally.map(([i,n]) => <div className="stat-card flex justify-between" key={i}><span>{players[i]?.name}</span><strong>{n} vote{n===1?'':'s'}</strong></div>)}</div><button className="primary-btn w-full" onClick={nextClueRound}>SIMULAN ANG ROUND {roundNumber + 1} →</button></div>}
       {stage === 'accused' && <div className="panel my-auto space-y-5 text-center"><div className="eyebrow">ROUND {roundNumber} · PINAKAMARAMING BOTO</div><div className="text-5xl">🎭</div><h2 className="text-3xl font-black">{players[accusedIndex]?.name}</h2><p className="muted">Siya ang may pinakamaraming boto ({voteTally.find(([i]) => i === accusedIndex)?.[1] || 0} votes). Siya ba ang impostor?</p>{players[accusedIndex]?.role === 'impostor' ? <><div className="rounded-2xl border border-rose-400/40 bg-rose-950/40 p-4"><div className="text-2xl font-black text-rose-200">IMPOSTOR!</div><p className="muted mt-2">May huling pagkakataon siyang hulaan ang secret word.</p></div><input className="field" placeholder={t.final} value={finalGuess} onChange={e => setFinalGuess(e.target.value)}/><button className="primary-btn w-full" onClick={() => resolveAccusation(finalGuess.trim().toLocaleLowerCase() === game.secretWord[language].toLocaleLowerCase())}>SUBMIT FINAL GUESS</button><button className="secondary-btn w-full" onClick={() => resolveAccusation(false)}>SKIP FINAL GUESS</button></> : <><div className="rounded-2xl bg-slate-800 p-4"><div className="text-xl font-black">HINDI SIYA IMPOSTOR</div><p className="muted mt-1">Crewmate ang natanggal.</p></div><button className="primary-btn w-full" onClick={() => resolveAccusation(false)}>CONTINUE TO NEXT ROUND</button></>}</div>}
-      {stage === 'game-over' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">🏆</div><div className="eyebrow">GAME OVER · ROUND {roundNumber}</div><h2 className="text-3xl font-black">{finalResult === 'impostor' ? 'IMPOSTORS WIN!' : 'CREWMATES WIN!'}</h2><p className="muted">Secret word: <strong className="text-white">{game.secretWord[language]}</strong></p><div className="space-y-2 text-left">{players.map((p,i) => <div key={i} className="stat-card flex justify-between"><span>{p.name}</span><strong>{eliminated.includes(i) ? 'ELIMINATED' : p.role.toUpperCase()}</strong></div>)}</div><button className="primary-btn w-full" onClick={reset}>{t.restart}</button></div>}
+      {stage === 'game-over' && <div className="panel my-auto space-y-5 text-center"><div className="text-5xl">🏆</div><div className="eyebrow">GAME OVER · ROUND {roundNumber}</div><h2 className="text-3xl font-black">{finalResult === 'impostor' ? 'IMPOSTORS WIN!' : 'CREWMATES WIN!'}</h2><p className="muted">Secret word: <strong className="text-white">{game.secretWord[language]}</strong></p><div className="space-y-2 text-left">{players.map((p,i) => <div key={i} className="stat-card flex justify-between"><span>{p.name}</span><strong>{eliminated.includes(i) ? 'ELIMINATED' : p.role.toUpperCase()}</strong></div>)}</div>{partyMode && <button className="secondary-btn w-full" onClick={openPartyTools}>🎲 BARKADA PARTY TOOLS →</button>}<button className="primary-btn w-full" onClick={reset}>{t.restart}</button></div>}
       <footer className="mt-auto space-y-3 pt-8 pb-3 text-center">
         <div className="text-[11px] font-extrabold tracking-[.18em] text-amber-200">DEVELOPED BY JANG FAMILY</div>
         <div className="text-[10px] text-white/45">Tropang mga Lasenggero 😂</div>

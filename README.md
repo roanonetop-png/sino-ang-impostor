@@ -79,3 +79,13 @@ Fixed missing closing braces in `data/words.js` that caused Vercel's `Unexpected
 
 ## Version 2.4.0 — JANG FAMILY & Barkada Party Tools
 Adds JANG FAMILY attribution, draft Privacy Policy and Terms of Use, future Rate App/Restore Purchases placeholders, and optional Party Mode with Dice Roll and Truth or Dare. See `CHANGELOG-V2.4.md`.
+
+
+## Version 2.4.1 update
+
+Barkada Special now opens Party Tools directly after a completed game when enabled. The safe dice outcome is labelled “LIGTAS KA!”, Light / Chill and Barkada / Mas Makulit use different Truth and Dare prompts, and comic burst labels are sized to remain legible on mobile. Alcohol-related prompts are voluntary and for legal-age adults only.
+
+
+## Version 2.5.0 — Expanded Categories
+
+The word bank now includes 14 selectable categories with individual icons: Food, Animals, Places, Profession, Objects, Filipino Culture, Sports, American Superheroes, Filipino Superheroes, Filipino Vloggers, School, Anime, Cartoons, and Emotions. Players can select multiple categories or enable Random Category. The new word packs include Filipino and English words, clues, and decoys.
