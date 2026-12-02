@@ -1,21 +1,12 @@
-SINO ANG IMPOSTOR? — VERSION 2.7.3
+SINO ANG IMPOSTOR? — VERSION 2.8.0
 
-1. Download and extract the ZIP.
-2. Open your existing GitHub repository: sino-ang-impostor.
-3. Upload the CONTENTS of the extracted sino-ang-impostor folder to the repository root.
-4. Commit changes to the main branch.
-5. Wait for Vercel deployment to finish.
-6. Test the first-entry Birth Date screen:
-   - Under 18: Home is accessible, but SIP and all alcohol-related cards are hidden.
-   - 18+: adult-only cards may appear; nobody is required to drink.
-   - Confirm the full birth date is not persisted; only adult/minor age status is stored locally.
-7. Open PAANO LARUIN? and test both Filipino and English instructions, modes, and FAQs.
-8. Test Party Tools in LIGHT / CHILL and BARKADA / MAS MAKULIT:
-   - 50 Truth and 50 Dare prompts in each intensity bank.
-   - No repeats until the selected bank is exhausted.
-   - Dare timer OFF and each available time setting (10, 15, 20, 30, 45, 60, 90 seconds).
-   - Final 5-second ticking and time-up alarm.
-   - Dare timer in both Party Tools and losing-team draw.
+1. Extract this ZIP.
+2. Upload the CONTENTS of the sino-ang-impostor folder to the root of your existing GitHub repository.
+3. Commit the changes to the main branch.
+4. Wait for the Vercel deployment to complete.
+5. Open SIMULAN NA. The main setup should show a compact list of settings.
+6. Open each row (Players, Impostors & Clues, Categories & Words, Game Modes, Time Settings), edit its options, then use BACK or DONE.
+7. Confirm the selected values remain when returning to the main setup.
+8. Test a new game to confirm the selected settings are applied.
 
-Do not upload the enclosing folder as an extra nested directory.
-Online multiplayer remains Coming Soon; this release is local pass-and-play.
+Online multiplayer remains Coming Soon.

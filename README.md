@@ -129,3 +129,8 @@ The in-app player guide now explains all current gameplay modes and setup option
 - 50 prompts per Truth/Dare bank per intensity: 200 prompts total across Light and Barkada / Wild.
 - Optional Dare timer: 10–90 seconds, with final-five-second ticks and a time-up alarm. Timer controls are available in Party Tools and losing-team draw.
 - Online multiplayer remains Coming Soon; local pass-and-play only.
+
+
+## Version 2.8.0 — Compact Setup Navigation
+
+Game Setup now uses a compact, one-screen overview with short summary rows. Select a row to open a dedicated panel, then use BACK or DONE to return. Existing settings remain available in Players, Impostors & Clues, Categories & Words, Game Modes, and Time Settings. Online multiplayer remains Coming Soon.

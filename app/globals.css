@@ -474,3 +474,56 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
 .how-faq { padding:14px 2px; border-bottom:1px solid rgba(255,207,69,.24); }
 .how-faq b { display:block; color:#fff; font-size:.92rem; line-height:1.35; }
 .how-faq p { margin-top:6px; color:#c9c2c8; font-size:.82rem; line-height:1.55; }
+
+/* V2.8 — compact one-screen setup with drill-in settings panels */
+.setup-shell { width:100%; max-width:760px; margin:0 auto; padding:4px 0 18px; display:flex; flex-direction:column; gap:13px; }
+.setup-topline { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 0; }
+.setup-version { color:#ffd34d; font-size:.62rem; font-weight:900; letter-spacing:.14em; white-space:nowrap; }
+.setup-mode-choice { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.setup-mode-card { min-width:0; min-height:76px; display:grid; grid-template-columns:28px 1fr 20px; align-items:center; gap:8px; padding:11px; border:2px solid #ffd34d; border-radius:15px; background:#17121b; color:#fff; }
+.setup-mode-card>span:first-child { font-size:1.35rem; }
+.setup-mode-card b { display:block; font-size:.76rem; line-height:1.2; }
+.setup-mode-card small { display:block; margin-top:4px; color:#c9c2c8; font-size:.65rem; line-height:1.2; }
+.setup-mode-card.disabled { border-color:#57515a; opacity:.55; }
+.setup-mode-card .mode-check { display:grid; place-items:center; width:19px; height:19px; border-radius:50%; background:#1687ff; color:#fff; font-size:.75rem; font-weight:900; }
+.setup-intro { margin:0; color:#d7d0d7; font-size:.78rem; line-height:1.35; text-align:center; }
+.setup-menu-list { border-top:1px solid rgba(255,255,255,.16); }
+.setup-menu-row { width:100%; min-height:63px; display:flex; align-items:center; gap:11px; padding:9px 3px; border-bottom:1px solid rgba(255,255,255,.16); text-align:left; color:#fff; background:transparent; }
+.setup-menu-icon { flex:0 0 34px; width:34px; text-align:center; font-size:1.55rem; }
+.setup-menu-copy { flex:1; min-width:0; }
+.setup-menu-copy b { display:block; font-size:.94rem; font-weight:900; line-height:1.15; }
+.setup-menu-copy small { display:block; margin-top:4px; color:#bdb5c0; font-size:.66rem; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.setup-menu-row>strong { min-width:18px; text-align:right; font-size:1.05rem; font-weight:500; }
+.setup-menu-value { max-width:120px; color:#e6dce7; font-size:.73rem; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.setup-chevron { flex:0 0 auto; color:#ffd34d; font-size:1.8rem; line-height:1; }
+.setup-mini-toggle { width:43px; height:25px; flex:0 0 43px; display:flex; align-items:center; padding:3px; border-radius:20px; background:#625c65; }
+.setup-mini-toggle i { width:19px; height:19px; border-radius:50%; background:#fff; transition:transform .18s ease; }
+.setup-mini-toggle.on { background:#1687ff; }
+.setup-mini-toggle.on i { transform:translateX(18px); }
+.setup-start-btn { width:100%; margin-top:2px; }
+.setup-panel-header { display:flex; align-items:center; gap:13px; min-height:58px; padding:2px 0 9px; border-bottom:1px solid rgba(255,255,255,.16); }
+.setup-back-btn { flex:0 0 auto; display:flex; align-items:center; gap:5px; min-height:42px; padding:0 12px 0 4px; color:#ffd34d; font-size:1.8rem; font-weight:900; }
+.setup-back-btn span { font-size:.68rem; letter-spacing:.08em; }
+.setup-panel-header .section-title { font-size:clamp(1.2rem,5vw,1.65rem); line-height:1.05; }
+.setup-panel-content { display:flex; flex-direction:column; gap:12px; }
+.setup-panel-content .panel { margin:0; }
+.setup-done-btn { width:100%; }
+@media (max-height:760px) and (min-width:360px) {
+ .setup-shell { gap:8px; }
+ .setup-mode-card { min-height:65px; padding:8px; }
+ .setup-menu-row { min-height:54px; padding:6px 2px; }
+ .setup-intro { font-size:.72rem; }
+ .setup-menu-copy b { font-size:.86rem; }
+ .setup-menu-copy small { font-size:.61rem; }
+ .setup-start-btn { min-height:46px; }
+}
+@media (max-width:360px) {
+ .setup-menu-row { gap:7px; min-height:58px; }
+ .setup-menu-icon { flex-basis:29px; width:29px; font-size:1.35rem; }
+ .setup-menu-copy b { font-size:.83rem; }
+ .setup-menu-copy small { font-size:.58rem; }
+ .setup-menu-value { max-width:85px; font-size:.64rem; }
+ .setup-mode-card { grid-template-columns:23px 1fr 17px; gap:6px; padding:8px; }
+ .setup-mode-card b { font-size:.66rem; }
+ .setup-mode-card small { font-size:.58rem; }
+}
