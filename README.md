@@ -134,3 +134,10 @@ The in-app player guide now explains all current gameplay modes and setup option
 ## Version 2.8.0 — Compact Setup Navigation
 
 Game Setup now uses a compact, one-screen overview with short summary rows. Select a row to open a dedicated panel, then use BACK or DONE to return. Existing settings remain available in Players, Impostors & Clues, Categories & Words, Game Modes, and Time Settings. Online multiplayer remains Coming Soon.
+
+
+## Version 2.8.2 — Original App Icon
+
+- Replaced the app icon and PWA 512px icon with a newly created, original split-mask / spade comic emblem.
+- The new mark is a distinct design and does not reproduce the supplied hooded-hacker reference image.
+- The in-game hooded character artwork remains separate from the app icon.

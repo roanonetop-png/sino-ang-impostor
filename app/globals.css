@@ -475,32 +475,35 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
 .how-faq b { display:block; color:#fff; font-size:.92rem; line-height:1.35; }
 .how-faq p { margin-top:6px; color:#c9c2c8; font-size:.82rem; line-height:1.55; }
 
-/* V2.8 — compact one-screen setup with drill-in settings panels */
-.setup-shell { width:100%; max-width:760px; margin:0 auto; padding:4px 0 18px; display:flex; flex-direction:column; gap:13px; }
+/* V2.8.2 — original comic-control setup dashboard */
+.setup-shell { width:100%; max-width:680px; margin:0 auto; padding:4px 0 18px; display:flex; flex-direction:column; gap:11px; }
 .setup-topline { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 0; }
 .setup-version { color:#ffd34d; font-size:.62rem; font-weight:900; letter-spacing:.14em; white-space:nowrap; }
-.setup-mode-choice { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.setup-mode-card { min-width:0; min-height:76px; display:grid; grid-template-columns:28px 1fr 20px; align-items:center; gap:8px; padding:11px; border:2px solid #ffd34d; border-radius:15px; background:#17121b; color:#fff; }
-.setup-mode-card>span:first-child { font-size:1.35rem; }
-.setup-mode-card b { display:block; font-size:.76rem; line-height:1.2; }
-.setup-mode-card small { display:block; margin-top:4px; color:#c9c2c8; font-size:.65rem; line-height:1.2; }
-.setup-mode-card.disabled { border-color:#57515a; opacity:.55; }
-.setup-mode-card .mode-check { display:grid; place-items:center; width:19px; height:19px; border-radius:50%; background:#1687ff; color:#fff; font-size:.75rem; font-weight:900; }
-.setup-intro { margin:0; color:#d7d0d7; font-size:.78rem; line-height:1.35; text-align:center; }
-.setup-menu-list { border-top:1px solid rgba(255,255,255,.16); }
-.setup-menu-row { width:100%; min-height:63px; display:flex; align-items:center; gap:11px; padding:9px 3px; border-bottom:1px solid rgba(255,255,255,.16); text-align:left; color:#fff; background:transparent; }
-.setup-menu-icon { flex:0 0 34px; width:34px; text-align:center; font-size:1.55rem; }
-.setup-menu-copy { flex:1; min-width:0; }
-.setup-menu-copy b { display:block; font-size:.94rem; font-weight:900; line-height:1.15; }
-.setup-menu-copy small { display:block; margin-top:4px; color:#bdb5c0; font-size:.66rem; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.setup-menu-row>strong { min-width:18px; text-align:right; font-size:1.05rem; font-weight:500; }
-.setup-menu-value { max-width:120px; color:#e6dce7; font-size:.73rem; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.setup-chevron { flex:0 0 auto; color:#ffd34d; font-size:1.8rem; line-height:1; }
-.setup-mini-toggle { width:43px; height:25px; flex:0 0 43px; display:flex; align-items:center; padding:3px; border-radius:20px; background:#625c65; }
-.setup-mini-toggle i { width:19px; height:19px; border-radius:50%; background:#fff; transition:transform .18s ease; }
-.setup-mini-toggle.on { background:#1687ff; }
-.setup-mini-toggle.on i { transform:translateX(18px); }
-.setup-start-btn { width:100%; margin-top:2px; }
+.setup-play-strip { display:flex; align-items:center; gap:11px; padding:9px 12px; border:2px solid #ffd34d; border-radius:9px; background:linear-gradient(100deg,#28121c,#17121b); box-shadow:3px 3px 0 #050407; }
+.setup-play-icon { display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px; background:#ffcf35; color:#151015; clip-path:polygon(50% 0,61% 17%,81% 8%,82% 29%,100% 38%,86% 55%,98% 75%,73% 78%,62% 100%,46% 82%,23% 94%,22% 69%,0 57%,16% 40%,6% 19%,34% 22%); font-size:1.2rem; }
+.setup-play-strip b,.setup-play-strip small { display:block; }
+.setup-play-strip b { font-size:.8rem; font-weight:1000; letter-spacing:.1em; }
+.setup-play-strip small { color:#c9c0c9; font-size:.66rem; margin-top:2px; }
+.setup-live-tag { margin-left:auto; padding:4px 7px; border:1px solid #6ce3a1; color:#8ff0b6; font-size:.55rem; font-weight:1000; letter-spacing:.1em; transform:rotate(3deg); }
+.setup-online-tease { display:flex; justify-content:space-between; align-items:center; width:100%; padding:5px 9px; border:1px dashed rgba(255,207,69,.42); border-radius:6px; background:rgba(255,255,255,.035); color:#a9a0aa; font-size:.62rem; font-weight:900; letter-spacing:.08em; }
+.setup-online-tease b { color:#ffd34d; font-size:.57rem; }
+.setup-comic-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.setup-comic-tile { position:relative; min-width:0; min-height:91px; display:grid; grid-template-columns:43px minmax(0,1fr) auto 13px; align-items:center; gap:7px; padding:10px 9px; overflow:hidden; border:2px solid #08070b; border-radius:7px 13px 7px 13px; color:#fff; text-align:left; box-shadow:3px 4px 0 #050407, inset 0 0 0 1px rgba(255,255,255,.16); transition:transform .12s ease,filter .12s ease; }
+.setup-comic-tile:active { transform:translate(2px,2px); box-shadow:1px 2px 0 #050407; }
+.tile-players { background:linear-gradient(135deg,#183a46,#10252e); }
+.tile-impostor { background:linear-gradient(135deg,#591528,#260d1b); }
+.tile-words { background:linear-gradient(135deg,#594016,#30200d); }
+.tile-modes { background:linear-gradient(135deg,#4c1c53,#21102d); }
+.tile-timer { background:linear-gradient(110deg,#1c3155,#151a32); }
+.tile-wide { grid-column:1 / -1; min-height:76px; }
+.tile-burst { display:grid; place-items:center; width:39px; height:39px; clip-path:polygon(50% 0,61% 16%,81% 5%,82% 27%,100% 39%,85% 55%,98% 76%,73% 79%,62% 100%,45% 82%,22% 95%,22% 69%,0 57%,16% 40%,5% 18%,34% 22%); background:#ffcf35; color:#171017; font-size:1.2rem; filter:drop-shadow(2px 2px 0 #050407); }
+.tile-copy { min-width:0; }
+.tile-copy b { display:block; font-size:.72rem; font-weight:1000; line-height:1.05; letter-spacing:.025em; }
+.tile-copy small { display:block; margin-top:5px; color:#e2d7df; font-size:.59rem; line-height:1.2; overflow-wrap:anywhere; }
+.setup-comic-tile>strong { color:#ffdf64; font-size:1.05rem; font-weight:1000; }
+.setup-comic-tile>i { color:#ffdf64; font-size:1.15rem; font-style:normal; font-weight:1000; }
+.setup-comic-tip { margin:0; color:#c9c0c9; font-size:.65rem; line-height:1.35; text-align:center; }
+.setup-start-btn { width:100%; margin-top:1px; min-height:49px; display:flex; align-items:center; justify-content:center; gap:10px; }
 .setup-panel-header { display:flex; align-items:center; gap:13px; min-height:58px; padding:2px 0 9px; border-bottom:1px solid rgba(255,255,255,.16); }
 .setup-back-btn { flex:0 0 auto; display:flex; align-items:center; gap:5px; min-height:42px; padding:0 12px 0 4px; color:#ffd34d; font-size:1.8rem; font-weight:900; }
 .setup-back-btn span { font-size:.68rem; letter-spacing:.08em; }
@@ -509,21 +512,19 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
 .setup-panel-content .panel { margin:0; }
 .setup-done-btn { width:100%; }
 @media (max-height:760px) and (min-width:360px) {
- .setup-shell { gap:8px; }
- .setup-mode-card { min-height:65px; padding:8px; }
- .setup-menu-row { min-height:54px; padding:6px 2px; }
- .setup-intro { font-size:.72rem; }
- .setup-menu-copy b { font-size:.86rem; }
- .setup-menu-copy small { font-size:.61rem; }
- .setup-start-btn { min-height:46px; }
+ .setup-shell { gap:7px; }
+ .setup-comic-tile { min-height:76px; padding:7px; }
+ .tile-burst { width:34px; height:34px; }
+ .setup-play-strip { padding:7px 10px; }
+ .setup-comic-tip { font-size:.6rem; }
+ .setup-start-btn { min-height:44px; }
 }
-@media (max-width:360px) {
- .setup-menu-row { gap:7px; min-height:58px; }
- .setup-menu-icon { flex-basis:29px; width:29px; font-size:1.35rem; }
- .setup-menu-copy b { font-size:.83rem; }
- .setup-menu-copy small { font-size:.58rem; }
- .setup-menu-value { max-width:85px; font-size:.64rem; }
- .setup-mode-card { grid-template-columns:23px 1fr 17px; gap:6px; padding:8px; }
- .setup-mode-card b { font-size:.66rem; }
- .setup-mode-card small { font-size:.58rem; }
+@media (max-width:380px) {
+ .setup-comic-grid { gap:7px; }
+ .setup-comic-tile { grid-template-columns:34px minmax(0,1fr) auto 9px; gap:5px; min-height:82px; padding:7px 6px; }
+ .tile-burst { width:32px; height:32px; font-size:1rem; }
+ .tile-copy b { font-size:.62rem; }
+ .tile-copy small { font-size:.54rem; }
+ .setup-comic-tile>strong { font-size:.9rem; }
+ .setup-version { font-size:.53rem; }
 }
