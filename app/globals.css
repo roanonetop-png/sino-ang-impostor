@@ -471,3 +471,6 @@ input[type=checkbox], input[type=radio] { accent-color: #ef233c; }
   border:3px solid #08080b; border-radius:14px;
   box-shadow:5px 6px 0 #08080b, 0 0 0 2px #ffcf45;
 }
+.how-faq { padding:14px 2px; border-bottom:1px solid rgba(255,207,69,.24); }
+.how-faq b { display:block; color:#fff; font-size:.92rem; line-height:1.35; }
+.how-faq p { margin-top:6px; color:#c9c2c8; font-size:.82rem; line-height:1.55; }

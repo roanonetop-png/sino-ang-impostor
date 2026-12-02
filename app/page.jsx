@@ -35,6 +35,8 @@ const formatTime = (n) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${Stri
 
 export default function Home() {
   const [language, setLanguage] = useState('fil');
+  const [birthDate, setBirthDate] = useState('');
+  const [isAdult, setIsAdult] = useState(null);
   const t = translations[language];
   const categoryKeys = Object.keys(wordPacks);
   const [selectedCategories, setSelectedCategories] = useState(['pagkain', 'hayop', 'lugar']);
@@ -56,7 +58,7 @@ export default function Home() {
   const [soundOn, setSoundOn] = useState(true);
   const [autoSkip, setAutoSkip] = useState(true);
   const [game, setGame] = useState(null);
-  const [stage, setStage] = useState('home');
+  const [stage, setStage] = useState('age-gate');
   const [index, setIndex] = useState(0);
   const [distributionOrder, setDistributionOrder] = useState([]);
   const [revealed, setRevealed] = useState(false);
@@ -96,11 +98,49 @@ export default function Home() {
   const [drawChoice, setDrawChoice] = useState(false);
   const [drawCountForPlayer, setDrawCountForPlayer] = useState(0);
   const [usedPrompts, setUsedPrompts] = useState([]);
+  const [dareTimerOn, setDareTimerOn] = useState(true);
+  const [dareSeconds, setDareSeconds] = useState(30);
+  const [dareRemaining, setDareRemaining] = useState(30);
+  const [dareTimeUp, setDareTimeUp] = useState(false);
 
 
   useEffect(() => {
-    try { setSavedGroups(JSON.parse(localStorage.getItem('sia-player-groups') || '[]')); } catch { setSavedGroups([]); }
+    try {
+      setSavedGroups(JSON.parse(localStorage.getItem('sia-player-groups') || '[]'));
+      const ageStatus = localStorage.getItem('sia-age-status');
+      if (ageStatus === 'adult' || ageStatus === 'minor') {
+        setIsAdult(ageStatus === 'adult');
+        setStage('home');
+      }
+    } catch { setSavedGroups([]); }
   }, []);
+
+  function submitBirthDate() {
+    if (!birthDate) { alert(language === 'fil' ? 'Ilagay muna ang iyong birth date.' : 'Please enter your date of birth.'); return; }
+    const today = new Date();
+    const dob = new Date(`${birthDate}T00:00:00`);
+    if (Number.isNaN(dob.getTime()) || dob > today) { alert(language === 'fil' ? 'Hindi valid ang birth date.' : 'Please enter a valid birth date.'); return; }
+    let age = today.getFullYear() - dob.getFullYear();
+    const monthDiff = today.getMonth() - dob.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) age--;
+    const adult = age >= 18;
+    setIsAdult(adult);
+    setBirthDate('');
+    try { localStorage.setItem('sia-age-status', adult ? 'adult' : 'minor'); } catch {}
+    setStage('home');
+  }
+
+  useEffect(() => {
+    if (!partyPrompt || partyPrompt.kind !== 'dare' || !dareTimerOn || dareTimeUp) return;
+    if (dareRemaining <= 0) {
+      setDareTimeUp(true);
+      if (soundOn) playTone('alarm');
+      return;
+    }
+    if (dareRemaining <= 5 && soundOn) playTone('tick');
+    const id = window.setTimeout(() => setDareRemaining(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(id);
+  }, [partyPrompt, dareTimerOn, dareRemaining, dareTimeUp, soundOn]);
   const players = game?.players || [];
   const currentPlayerIndex = distributionOrder[index] ?? index;
   const currentPlayer = players[currentPlayerIndex];
@@ -120,8 +160,10 @@ export default function Home() {
     { type: 'truth', icon: '💬', title: 'TRUTH', detail: 'May tanong kang kailangang sagutin nang tapat.' },
     { type: 'dare', icon: '🎭', title: 'DARE', detail: 'May challenge kang kailangang gawin.' },
     { type: 'choose', icon: '🎯', title: 'IKAW ANG PIPILI', detail: 'Pumili ng TRUTH o DARE. Walang PASS sa pagpipiliang ito.' },
-    { type: 'sip1', icon: '🥤', title: 'SIP 1', detail: 'Adult-only party prompt. Tingnan ang age reminder bago magpatuloy.' },
-    { type: 'sip2', icon: '🥤', title: 'SIP 2', detail: 'Adult-only party prompt. Tingnan ang age reminder bago magpatuloy.' },
+    ...(isAdult ? [
+      { type: 'sip1', icon: '🥤', title: 'SIP 1', detail: 'Adult-only card. Walang obligasyong uminom; puwedeng non-alcoholic alternative.' },
+      { type: 'sip2', icon: '🥤', title: 'SIP 2', detail: 'Adult-only card. Walang obligasyong uminom; puwedeng non-alcoholic alternative.' }
+    ] : []),
     { type: 'pass', icon: '🃏', title: 'PASS – MA MUNA!', detail: 'Special card! Sa pagkakataong ito, wala kang kailangang gawin.' }
   ];
   const truthPrompts = [
@@ -154,7 +196,27 @@ export default function Home() {
     'Ano ang pinaka-awkward mong first impression sa isang tao?',
     'Kung may sariling reality show ka, ano ang title nito?',
     'Sino ang pinaka-malamang magdala ng maling gamit sa outing?',
-    'Anong pagkain ang kaya mong kainin nang ilang araw sunod-sunod?'
+    'Anong pagkain ang kaya mong kainin nang ilang araw sunod-sunod?',
+    'Ano ang pinaka-recent na bagay na ipinagpaliban mo kahit alam mong kailangan mo nang gawin?',
+    'Anong ugali mo sa bahay ang madalas mapansin o mapuna ng pamilya mo?',
+    'Sino sa pamilya mo ang pinakamadalas mong hingan ng payo, at bakit?',
+    'Anong simpleng gawaing bahay ang lagi mong iniiwasan?',
+    'Ano ang pinakahuling pagkakataong napatawa ka nang sobra sa bahay o sa labas?',
+    'Anong pagkain sa inyong bahay ang hinahanap-hanap mo kapag wala ka roon?',
+    'May kapitbahay ka bang may nakakatawang habit? Ikuwento nang hindi pinapangalanan.',
+    'Ano ang pinaka-awkward mong nangyari sa tindahan, palengke, o convenience store?',
+    'Anong bagay sa kwarto mo ang matagal mo nang dapat ayusin?',
+    'Kapag may bisita sa bahay, ano ang unang bagay na gusto mong itago?',
+    'Anong maliit na kasinungalingan ang nasabi mo para makaiwas sa gawaing bahay?',
+    'Sino ang una mong tinatawagan kapag may magandang balita?',
+    'Ano ang pinakanakakatawang nangyari sa isang family outing o lakad?',
+    'Anong habit mo kapag kinakabahan na hindi napapansin ng iba?',
+    "Anong bagay ang gusto mong matutunan pero lagi mong sinasabing 'sa susunod na lang'?",
+    'Ano ang pinaka-memorable mong sablay sa school, trabaho, o group activity?',
+    'Anong kanta ang nagpapaalala sa isang tao o panahon sa buhay mo?',
+    'Kung may isang araw kang walang responsibilidad, paano mo ito gugugulin?',
+    'Ano ang pinakahuling bagay na ipinagpasalamat mo sa isang tao pero hindi mo nasabi?',
+    'Anong simpleng bagay sa inyong lugar ang gusto mong baguhin o pagandahin?'
   ];
   const darePrompts = [
     'Magbigay ng dramatic na speech na parang kontrabida sa pelikula.',
@@ -186,7 +248,27 @@ export default function Home() {
     'Magbigay ng motivational speech tungkol sa kanin.',
     'Magpanggap na influencer at mag-review ng isang bagay na nasa harap mo.',
     'Mag-pose na parang cover model ng magazine at gumawa ng headline.',
-    'Magsabi ng tongue twister nang tatlong beses nang mabilis.'
+    'Magsabi ng tongue twister nang tatlong beses nang mabilis.',
+    'Magbigay ng 15-second weather report tungkol sa lagay ng panahon sa loob ng bahay.',
+    'Magpanggap na nagbebenta ng walis bilang pinakamahal na gadget sa teleshopping.',
+    'Maglakad papunta sa pinto na parang slow-motion entrance ng superhero.',
+    'Magbigay ng 20-second speech kung bakit dapat ikaw ang maging mayor ng inyong sala.',
+    'Gayahin ang tunog ng tatlong bagay na makikita sa paligid; hulaan ng barkada.',
+    'Mag-interview ng unan o upuan na parang sikat na celebrity.',
+    'Magpanggap na customer na nagrereklamo dahil masyadong masarap ang ulam.',
+    'Magbigay ng dramatic apology sa isang bagay na nasa mesa.',
+    "Mag-announce ng 'breaking news' tungkol sa nawawalang tsinelas.",
+    'Magpanggap na tour guide at ipasyal ang barkada sa pinakamalapit na sulok.',
+    'Mag-pose ng tatlong beses na parang passport photo, graduation photo, at action poster.',
+    'Mag-voice acting ng taong nakakita ng ipis pero ayaw magpakita ng takot.',
+    'Magbenta ng isang basong tubig gamit ang 15-second commercial pitch.',
+    'Magpanggap na alarm clock at gisingin ang barkada sa pinaka-OA na paraan.',
+    'Gumawa ng 10-second dance na inspired ng pag-aabang sa food delivery.',
+    'Magbigay ng motivational speech sa isang kutsara na pagod na pagod na.',
+    'Magkunwaring sports commentator habang may player na simpleng umiinom ng tubig.',
+    'Magpanggap na nagla-live selling ng isang bagay na hawak mo ngayon.',
+    'Magbigay ng 3-line rap tungkol sa lugar na kinaroroonan ninyo.',
+    'Mag-reenact ng taong nagmamadali pero nakalimutan kung saan siya pupunta.'
   ];
   const wildTruthPrompts = [
     'Ano ang pinaka-OA mong ginawa para mapansin ng crush mo?',
@@ -218,7 +300,27 @@ export default function Home() {
     'Ano ang pinakamasayang kasinungalingang sinabi mo para sa surprise party?',
     'Sino ang pinaka-malamang mag-order ng pagkain para sa buong table?',
     'Kung may barkada Olympics, anong event ang siguradong panalo ka?',
-    'Sino ang pinaka-malamang magtago ng snacks sa bag?'
+    'Sino ang pinaka-malamang magtago ng snacks sa bag?',
+    'Ano ang pinaka-funny mong dahilan kung bakit hindi ka agad umuwi?',
+    'Sino sa barkada ang pinaka-malamang magkunwaring busy kapag may hugasin?',
+    'Anong chat message ang ilang beses mong in-edit bago mo ipinadala?',
+    'Ano ang pinaka-OA mong reaction nang may biglang dumating na bisita?',
+    'Sino ang pinaka-malamang magtago ng pagkain para may midnight snack?',
+    'Ano ang pinakanakakahiya mong maling tawag sa isang tao?',
+    'Anong household chore ang kaya mong gawing dahilan para magpahinga?',
+    'Sino sa barkada ang pinaka-malamang maging chismis reporter ng barangay?',
+    'Ano ang pinaka-funny mong experience sa public transport o pila?',
+    'Anong simpleng bagay ang ginagawa mo kapag akala mong walang nakatingin?',
+    'Sino ang pinaka-malamang makalimot kung bakit siya pumasok sa isang kwarto?',
+    'Ano ang pinakahuling bagay na nawala mo kahit nasa harap mo lang pala?',
+    'Kung may CCTV sa bahay, anong eksena mo ang siguradong magiging viral?',
+    'Sino ang pinaka-malamang magdala ng maraming gamit para sa isang oras na lakad?',
+    'Ano ang pinaka-funny mong excuse kapag hindi mo narinig ang unang tawag sa iyo?',
+    'Sino rito ang pinaka-malamang maging dramatic kapag gutom na?',
+    'Ano ang kakaibang habit mo habang naghihintay ng reply?',
+    'Anong bagay sa paligid ninyo ang may pinaka-strong personality kung tao ito?',
+    'Sino ang pinaka-malamang magkamali ng bahay kapag gabi at pagod?',
+    'Ano ang pinaka-kalokohang plano mong naisip kasama ang barkada pero hindi natuloy?'
   ];
   const wildDarePrompts = [
     'Mag-deliver ng 10-second teleserye breakup scene na sobrang dramatic.',
@@ -250,7 +352,27 @@ export default function Home() {
     'Magpanggap na chef at i-review ang tubig na parang fine dining.',
     'Magbigay ng 10-second villain laugh na may tatlong variation.',
     'Mag-recruit ng player sa imaginary superhero team gamit ang sales pitch.',
-    'Magpanggap na reporter na nag-iinterview ng isang sapatos.'
+    'Magpanggap na reporter na nag-iinterview ng isang sapatos.',
+    'Magbigay ng 20-second campaign speech para mahalal na Barangay Captain ng inyong sala.',
+    'Mag-live selling ng pinakamalapit na tsinelas na parang limited-edition luxury item.',
+    'Magpanggap na traffic enforcer at ayusin ang daloy ng mga taong nakaupo.',
+    'Gumawa ng 15-second teleserye scene tungkol sa nawawalang kanin.',
+    'Mag-rap battle laban sa isang electric fan o bentilador.',
+    'Magpanggap na vlogger na nagre-review ng kisame at bigyan ito ng rating.',
+    'Magbigay ng dramatic confession sa isang basong tubig.',
+    'Mag-acting na celebrity na nahuli ng paparazzi habang kumukuha ng pagkain.',
+    'Mag-announce ng boxing match sa pagitan ng kutsara at tinidor.',
+    "Gumawa ng sariling dance move na pinamagatang 'Walang Pamasahe Pauwi'.",
+    'Magpanggap na principal at magbigay ng announcement tungkol sa nawawalang baon.',
+    'Magbigay ng 20-second horror narration tungkol sa tunog ng refrigerator.',
+    'Magpanggap na flight attendant at i-demo ang safety instructions gamit ang unan.',
+    'Magbigay ng weather forecast na may bagyo sa kusina at maaraw sa sala.',
+    'Mag-reenact ng taong nagtatago ng snacks nang may biglang pumasok.',
+    'Magpanggap na talent judge at bigyan ng score ang isang ordinaryong bagay sa paligid.',
+    'Magbigay ng 15-second rap tungkol sa pangalan ng inyong lugar.',
+    'Magpanggap na may cooking show at turuan ang barkada gumawa ng imaginary adobo.',
+    'Mag-acting ng isang taong nagising at napagtantong Monday na naman.',
+    'Mag-perform ng 3 magkakaibang laugh: kontrabida, cartoon, at taong nahuling kumain ng huling piraso.'
   ];
   function openPartyTools() {
     setPartyReturnStage(stage);
@@ -272,6 +394,13 @@ export default function Home() {
     const text = remaining[Math.floor(Math.random() * remaining.length)];
     setUsedPrompts(old => [...old, `${key}:${text}`]);
     setPartyPrompt({ kind, text });
+    if (kind === 'dare') {
+      setDareRemaining(dareSeconds);
+      setDareTimeUp(false);
+    } else {
+      setDareRemaining(dareSeconds);
+      setDareTimeUp(false);
+    }
   }
   function rollPartyCard() {
     const result = partyDrawDeck[Math.floor(Math.random() * partyDrawDeck.length)];
@@ -496,6 +625,18 @@ export default function Home() {
         <div className="flex items-center gap-2">{partyMode && <button className="rounded-full border border-amber-300/50 px-3 py-2 text-xs font-bold text-amber-200" onClick={openPartyTools}>🎲 PARTY</button>}<button className="rounded-full border border-white/20 px-3 py-2 text-xs font-bold" onClick={() => setLanguage(language === 'fil' ? 'en' : 'fil')}>{language === 'fil' ? 'EN' : 'TL'}</button></div>
       </header>}
 
+      {stage === 'age-gate' && <section className="panel my-auto space-y-5 text-center">
+        <img src="/app-icon.png" alt="SINO ANG IMPOSTOR? logo" className="mx-auto h-24 w-24 rounded-2xl"/>
+        <div className="comic-burst-label">AGE CHECK · JANG FAMILY</div>
+        <h1 className="section-title">{language === 'fil' ? 'ILANG TAON KA NA?' : 'HOW OLD ARE YOU?'}</h1>
+        <p className="muted">{language === 'fil' ? 'Ilagay ang iyong birth date para maitakda ang angkop na Party Tools. Hindi ise-save o ipapadala ang mismong birth date.' : 'Enter your date of birth to show the appropriate Party Tools. Your full birth date will not be stored or sent.'}</p>
+        <label className="block text-left text-sm font-bold">{language === 'fil' ? 'Birth Date' : 'Date of birth'}</label>
+        <input className="field w-full" type="date" value={birthDate} max={new Date().toISOString().slice(0,10)} onChange={event => setBirthDate(event.target.value)} />
+        <button className="primary-btn w-full" onClick={submitBirthDate}>{language === 'fil' ? 'MAGPATULOY →' : 'CONTINUE →'}</button>
+        <button className="secondary-btn w-full" onClick={() => setLanguage(language === 'fil' ? 'en' : 'fil')}>{language === 'fil' ? 'ENGLISH' : 'FILIPINO'}</button>
+        <p className="muted text-xs">{language === 'fil' ? 'Ang 18 pababa ay hindi makakakita ng alcohol-related cards o inuman prompts. Ang age check ay self-declared at hindi ID verification.' : 'Players under 18 will not see alcohol-related cards or drinking prompts. This is a self-declared age check, not identity verification.'}</p>
+      </section>}
+
       {stage === 'home' && <section className="home-screen comic-home">
         <div className="impostor-wall" aria-hidden="true">{Array.from({length: 8}, (_, i) => <span key={i}>IMPOSTOR&nbsp; IMPOSTOR&nbsp; IMPOSTOR</span>)}</div>
         <div className="comic-bubble bubble-one">SINO ANG<br/>NAGLILIHIM? <b>?!</b></div>
@@ -520,15 +661,41 @@ export default function Home() {
       </section>}
 
       {stage === 'how-to-play' && <section className="panel how-to-panel space-y-4">
-        <div className="flex items-center justify-between"><div><div className="comic-burst-label">PLAYER GUIDE</div><h1 className="section-title">PAANO LARUIN?</h1></div><button className="secondary-btn" onClick={() => setStage('home')}>← HOME</button></div>
-        <p className="muted">Basahin ang mga hakbang bago magsimula. Ipasa ang cellphone nang palihim sa bawat player.</p>
-        <div className="how-step"><span className="how-icon">👥</span><div><b>1. IHANDA ANG MGA PLAYER</b><p>Maglagay ng 4–20 pangalan. Pumili ng categories at bilang ng Impostors.</p></div></div>
-        <div className="how-step"><span className="how-icon">🃏</span><div><b>2. SILIPIN ANG SECRET CARD</b><p>Hawakan ang card para makita ang role at secret word o clue. Bitawan para maitago ulit. Huwag ipakita sa iba.</p></div></div>
-        <div className="how-step"><span className="how-icon">🗣️</span><div><b>3. MAGBIGAY NG CLUE</b><p>Sa random na pagkakasunod-sunod, magbigay ng clue tungkol sa salita. Huwag sabihin nang direkta ang secret word.</p></div></div>
-        <div className="how-step"><span className="how-icon">🗳️</span><div><b>4. BUMOTO</b><p>Bawat player ay boboto kung sino ang pinaghihinalaang Impostor. Kailangan ng 2 o higit pang boto para magkaroon ng majority.</p></div></div>
-        <div className="how-step"><span className="how-icon">🏆</span><div><b>5. HULAAN AT MANALO</b><p>Kung tama ang hinala, maaaring subukan ng Impostor ang Final Guess. Sa Elimination Mode, matatanggal ang mga naboto at magpapatuloy ang round.</p></div></div>
-        <div className="how-step"><span className="how-icon">⏱️</span><div><b>6. TIMER AT RANDOM WORDS</b><p>Puwedeng gumamit ng timer o wala. Kapag naka-enable ang Random Words, puwedeng magpalit ang secret word kada bagong round.</p></div></div>
-        <button className="primary-btn w-full" onClick={() => setStage('setup')}>NAINTINDIHAN KO — SIMULAN NA →</button>
+        <div className="flex items-center justify-between"><div><div className="comic-burst-label">PLAYER GUIDE</div><h1 className="section-title">{language === 'fil' ? 'PAANO LARUIN?' : 'HOW TO PLAY'}</h1></div><button className="secondary-btn" onClick={() => setStage('home')}>← HOME</button></div>
+        <p className="muted">{language === 'fil' ? 'Basahin muna ang gabay. Ipasa ang cellphone nang palihim sa bawat player. 4–20 players ang puwedeng maglaro sa iisang device.' : 'Read this guide before starting. Secretly pass the phone to each player. 4–20 players can play on one device.'}</p>
+        <div className="how-step"><span className="how-icon">🎂</span><div><b>{language === 'fil' ? '0. BIRTH DATE AT AGE CHECK' : '0. BIRTH DATE AND AGE CHECK'}</b><p>{language === 'fil' ? 'Bago pumasok sa Home, ilagay ang birth date. Kung 18 pababa, awtomatikong nakatago ang SIP at lahat ng alcohol-related cards. Hindi ise-save ang mismong birth date; age group lang ang itatala sa browser. Self-declared check ito.' : 'Before entering Home, enter your date of birth. If under 18, SIP and all alcohol-related cards are hidden automatically. The full birth date is not saved; only the age band is kept in the browser. This is a self-declared check.'}</p></div></div>
+
+        <div className="how-step"><span className="how-icon">👥</span><div><b>{language === 'fil' ? '1. IHANDA ANG MGA PLAYER' : '1. SET UP THE PLAYERS'}</b><p>{language === 'fil' ? 'Maglagay ng 4–20 pangalan o pumili ng naka-save na player group. Pumili ng isa o higit pang category, o RANDOM CATEGORY. Piliin din kung RANDOM, MADALI o MAHIRAP ang salita.' : 'Enter 4–20 names or load a saved player group. Choose one or more categories, or RANDOM CATEGORY. Select RANDOM, EASY, or HARD word difficulty.'}</p></div></div>
+        <div className="how-step"><span className="how-icon">🃏</span><div><b>{language === 'fil' ? '2. SILIPIN ANG SECRET CARD' : '2. REVEAL YOUR SECRET CARD'}</b><p>{language === 'fil' ? 'Kapag pangalan mo na ang lumabas, ikaw lang ang hahawak sa card para makita ang role at secret word, clue o decoy. Bitawan para kusang maitago ang card. Huwag ipakita o sabihin ang laman sa iba.' : 'When your name appears, only you should hold the card to see your role and secret word, clue, or decoy. Release to hide it again. Do not show or say what is on your card.'}</p></div></div>
+        <div className="how-step"><span className="how-icon">🗣️</span><div><b>{language === 'fil' ? '3. CLUE ROUND' : '3. CLUE ROUND'}</b><p>{language === 'fil' ? 'Random ang unang magbibigay ng clue. Salitan ang lahat sa pagbibigay ng pahiwatig tungkol sa secret word. Huwag banggitin ang mismong salita. Makinig kung may clue na malabo, huli, o ginagaya lang ang sinabi ng iba.' : 'A random player starts. Take turns giving a hint about the secret word without saying the word itself. Listen for clues that are vague, late, or copied from someone else.'}</p></div></div>
+        <div className="how-step"><span className="how-icon">🗳️</span><div><b>{language === 'fil' ? '4. VOTING ROOM' : '4. VOTING ROOM'}</b><p>{language === 'fil' ? 'Pagkatapos ng clue round, boboto nang palihim ang bawat natitirang player. Kailangan ng hindi bababa sa 2 boto at dapat walang tabla sa pinakamataas na boto para magkaroon ng majority. Puwedeng mag-SKIP. Kapag tabla o walang majority, walang matatanggal at susunod ang bagong round.' : 'After the clue round, each active player votes privately. A unique leader with at least 2 votes is needed for a majority. Players may SKIP. A tie or no majority means nobody is eliminated and another round begins.'}</p></div></div>
+        <div className="how-step"><span className="how-icon">🎯</span><div><b>{language === 'fil' ? '5. FINAL GUESS AT PANALO' : '5. FINAL GUESS AND WIN'}</b><p>{language === 'fil' ? 'Kapag Impostor ang naboto, bibigyan siya ng pagkakataong hulaan ang secret word. Kapag tama, mananalo ang Impostor team. Kapag mali, matatanggal ang Impostor. Kapag Crewmate ang maling naboto sa Classic Mode, panalo agad ang Impostors.' : 'If an Impostor is voted out, they get one chance to guess the secret word. A correct guess wins the game for the Impostors; a wrong guess eliminates that Impostor. In Classic Mode, wrongly voting out a Crewmate gives the Impostors the win immediately.'}</p></div></div>
+
+        <div className="comic-burst-label mt-5">{language === 'fil' ? 'MGA GAME MODE' : 'AVAILABLE GAME MODES'}</div>
+        <h2 className="section-title">{language === 'fil' ? 'PUMILI NG PARAAN NG PAGLALARO' : 'CHOOSE HOW TO PLAY'}</h2>
+        <div className="how-step"><span className="how-icon">🎭</span><div><b>{language === 'fil' ? 'CLASSIC / STANDARD MODE' : 'CLASSIC / STANDARD MODE'}</b><p>{language === 'fil' ? 'Naka-OFF ang Elimination Mode. Kapag Crewmate ang natanggal sa majority vote, game over at panalo ang Impostors. Kung Impostor ang naboto, may Final Guess siya para nakawin ang panalo.' : 'Elimination Mode is OFF. If a Crewmate is wrongly voted out by majority, the game ends and the Impostors win. A voted-out Impostor gets a Final Guess to steal the win.'}</p></div></div>
+        <div className="how-step"><span className="how-icon">☠️</span><div><b>{language === 'fil' ? 'ELIMINATION MODE' : 'ELIMINATION MODE'}</b><p>{language === 'fil' ? 'Kapag naka-ON, ang player na may unique majority vote ay matatanggal kahit Crewmate o Impostor. Hindi na siya makakapagbigay ng clue o makakaboto sa mga susunod na round. Magpapatuloy ang laro hangga’t may natitirang laban.' : 'When ON, the player with a unique majority vote is eliminated whether they are a Crewmate or Impostor. Eliminated players cannot give clues or vote in later rounds. Play continues while the game remains undecided.'}</p></div></div>
+        <div className="how-step"><span className="how-icon">🎲</span><div><b>{language === 'fil' ? 'RANDOM WORDS MODE' : 'RANDOM WORDS MODE'}</b><p>{language === 'fil' ? 'Kapag naka-ON at walang majority vote, papalitan ang secret word sa susunod na round. Pareho pa rin ang mga nakatalagang Impostor; bagong word lang ang ibibigay sa mga active player.' : 'When ON and a vote has no majority, the next round gets a new secret word. The same players remain Impostors; only the word changes for active players.'}</p></div></div>
+        <div className="how-step"><span className="how-icon">🕵️</span><div><b>{language === 'fil' ? 'MULTI-IMPOSTOR MODE' : 'MULTI-IMPOSTOR MODE'}</b><p>{language === 'fil' ? 'Pumili ng 2 o higit pang Impostors. Sa AWARE, alam nilang Impostor sila; sa UNAWARE, hindi ipinapaalam sa kanila ang role. Kapag AWARE, puwedeng TEAM IMPOSTOR para makilala ang kakampi o LONE WOLF para hindi malaman ang ibang Impostors.' : 'Choose 2 or more Impostors. AWARE tells them their role; UNAWARE does not reveal it. When AWARE, choose TEAM IMPOSTOR so they know their allies, or LONE WOLF so they do not know the other Impostors.'}</p></div></div>
+        <div className="how-step"><span className="how-icon">💡</span><div><b>{language === 'fil' ? 'IMPOSTOR CLUE OPTIONS' : 'IMPOSTOR CLUE OPTIONS'}</b><p>{language === 'fil' ? 'Sa setup, piliin kung walang clue, CATEGORY CLUE (category lang ang makikita ng Impostor), o DECOY WORD (ibang salitang kaugnay ang makikita niya).' : 'In setup, choose No Clue, CATEGORY CLUE (the Impostor sees only the category), or DECOY WORD (they see a related decoy word).'}</p></div></div>
+        <div className="how-step"><span className="how-icon">⏱️</span><div><b>{language === 'fil' ? 'TIMER AT SOUND OPTIONS' : 'TIMERS AND SOUND OPTIONS'}</b><p>{language === 'fil' ? 'Puwedeng i-on o i-off ang timer bawat player, buong clue round, at voting timer. May sound effects at auto-skip kapag naubos ang oras. Kung naka-off ang timer, walang countdown.' : 'Turn the per-player timer, full clue-round timer, and voting timer on or off independently. Sound effects and auto-skip are also optional. When a timer is off, there is no countdown.'}</p></div></div>
+        <div className="how-step"><span className="how-icon">🍻</span><div><b>{language === 'fil' ? 'BARKADA / PARTY MODE' : 'BARKADA / PARTY MODE'}</b><p>{language === 'fil' ? 'Optional ito. Pagkatapos ng game, bubunot ang natalong team ng comic-style party cards gaya ng Truth, Dare, Ikaw ang Pipili, o Sip 1 / Sip 2. May LIGHT / CHILL at BARKADA / MAS MAKULIT. May selectable countdown timer ang Dare. Kung under 18, hindi lalabas ang SIP o anumang alcohol-related card. Walang dapat piliting uminom o gumawa ng dare.' : 'This is optional. After the game, the losing team draws comic-style party cards such as Truth, Dare, Choose Truth or Dare, or Sip 1 / Sip 2. Choose LIGHT / CHILL or BARKADA / WILDER. Dares can use a selectable countdown. Players under 18 will not see SIP or alcohol-related cards. Nobody should be pressured to drink or perform a dare.'}</p></div></div>
+
+        <div className="how-step"><span className="how-icon">⏳</span><div><b>{language === 'fil' ? 'DARE COUNTDOWN' : 'DARE COUNTDOWN'}</b><p>{language === 'fil' ? 'Sa Party Tools, puwedeng i-ON o i-OFF ang Dare Timer at pumili ng 10, 15, 20, 30, 45, 60 o 90 segundo. Awtomatikong magsisimula ang countdown kapag lumabas ang Dare; may ticking sa huling 5 segundo at alarm kapag ubos na ang oras.' : 'In Party Tools, turn the Dare Timer on or off and choose 10, 15, 20, 30, 45, 60, or 90 seconds. The countdown starts when a Dare appears, ticks during the final 5 seconds, and sounds an alarm when time is up.'}</p></div></div>
+
+        <div className="comic-burst-label mt-5">QUICK FAQ</div>
+        <h2 className="section-title">{language === 'fil' ? 'MGA MADALAS ITANONG' : 'FREQUENTLY ASKED QUESTIONS'}</h2>
+        <div className="how-faq"><b>{language === 'fil' ? 'Paano mahuhuli ang Impostor?' : 'How do you find the Impostor?'}</b><p>{language === 'fil' ? 'Pakinggan ang mga clue na malabo, huli, o kinopya sa iba. Magtanong ng follow-up, ikumpara ang mga clue, saka bumoto. Tandaan: may Final Guess ang Impostor kapag siya ang naboto.' : 'Listen for clues that are vague, late, or copied from someone else. Ask a follow-up question, compare clues, then vote. Remember: a voted-out Impostor gets a Final Guess.'}</p></div>
+        <div className="how-faq"><b>{language === 'fil' ? 'Sino ang Impostor?' : 'Who is the Impostor?'}</b><p>{language === 'fil' ? 'Random na pinipili ang isa o higit pang Impostors sa bawat bagong laro depende sa setup. Ang Crewmates ay makakakita ng secret word; ang Impostor ay makakakita ng role notice at clue/decoy kung pinagana sa settings.' : 'One or more Impostors are assigned randomly at the start of each new game, depending on setup. Crewmates see the secret word; Impostors see their role notice and a clue or decoy if enabled in settings.'}</p></div>
+        <div className="how-faq"><b>{language === 'fil' ? 'Libre ba at kailangan ba ng internet?' : 'Is the game free and does it need internet?'}</b><p>{language === 'fil' ? 'Ang kasalukuyang version ay local pass-and-play sa iisang device. Hindi kailangan ng account o online room para maglaro. Maaaring kailanganin ang internet sa unang pag-load ng hosted website.' : 'The current version is local pass-and-play on one device. No account or online room is needed to play. Internet may be needed to initially load the hosted website.'}</p></div>
+        <div className="how-faq"><b>{language === 'fil' ? 'Ilang player ang puwede?' : 'How many players can play?'}</b><p>{language === 'fil' ? '4 hanggang 20 players sa iisang cellphone o device.' : '4 to 20 players on one phone or device.'}</p></div>
+        <div className="how-faq"><b>{language === 'fil' ? 'Ano ang epekto ng Random Words?' : 'What does Random Words do?'}</b><p>{language === 'fil' ? 'Kapag naka-ON at walang majority vote, bagong secret word ang ipapamahagi sa susunod na round. Hindi nagbabago ang nakatalagang Impostor.' : 'When enabled and there is no majority vote, a new secret word is distributed in the next round. The assigned Impostor does not change.'}</p></div>
+        <div className="how-faq"><b>{language === 'fil' ? 'Puwede bang higit sa isa ang Impostor?' : 'Can there be more than one Impostor?'}</b><p>{language === 'fil' ? 'Oo. Pumili ng 2 o higit pa sa setup kung sapat ang dami ng players. Puwedeng AWARE o UNAWARE, at TEAM IMPOSTOR o LONE WOLF kapag naaangkop.' : 'Yes. Select 2 or more in setup when the group is large enough. Choose AWARE or UNAWARE, and TEAM IMPOSTOR or LONE WOLF when available.'}</p></div>
+        <div className="how-faq"><b>{language === 'fil' ? 'Paano gumagana ang clue at decoy?' : 'How do clue and decoy options work?'}</b><p>{language === 'fil' ? 'NO CLUE: role notice lang. CATEGORY CLUE: category lang ang makikita ng Impostor. DECOY WORD: makakakita siya ng ibang kaugnay na salita.' : 'NO CLUE: role notice only. CATEGORY CLUE: the Impostor sees only the category. DECOY WORD: they see a different but related word.'}</p></div>
+        <div className="how-faq"><b>{language === 'fil' ? 'May timer ba sa Dare?' : 'Are Dares timed?'}</b><p>{language === 'fil' ? 'Oo. Puwedeng i-off o pumili ng 10 hanggang 90 segundo. Makikita ang countdown habang ginagawa ang challenge.' : 'Yes. Turn it off or choose 10 to 90 seconds. The countdown stays visible while the challenge is being performed.'}</p></div>
+        <div className="how-faq"><b>{language === 'fil' ? 'Bakit walang SIP card sa akin?' : 'Why can’t I see SIP cards?'}</b><p>{language === 'fil' ? 'Ang alcohol-related cards ay nakatago kapag ang age check ay under 18. Truth at Dare at iba pang kid-safe party tools ay maaari pa ring gamitin.' : 'Alcohol-related cards are hidden when the age check is under 18. Truth, Dare, and other kid-safe party tools remain available.'}</p></div>
+        <div className="how-faq"><b>{language === 'fil' ? 'May online multiplayer na ba?' : 'Is online multiplayer available?'}</b><p>{language === 'fil' ? 'COMING SOON pa ang Online Mode. Ang kasalukuyang laro ay pass-and-play sa iisang device.' : 'Online Mode is still COMING SOON. The current game is pass-and-play on one device.'}</p></div>
+        <button className="primary-btn w-full" onClick={() => setStage('setup')}>{language === 'fil' ? 'NAINTINDIHAN KO — SIMULAN NA →' : 'GOT IT — START GAME →'}</button>
       </section>}
 
       {stage === 'setup' && <div className="space-y-5 pb-8">
@@ -605,10 +772,13 @@ export default function Home() {
         <p className="muted text-sm">The current local party-game version does not require an account. Saved player groups are stored in your browser's local storage on the device you use. Game roles and words are used during the current session.</p>
         <h2 className="font-extrabold">Online services and hosting</h2>
         <p className="muted text-sm">The app is hosted online. The hosting provider may process standard technical information such as request logs to deliver and secure the website. This version does not provide online multiplayer, user profiles, or a public leaderboard.</p>
+        <h2 className="font-extrabold">Age check and date of birth</h2>
+        <p className="muted text-sm">The app asks for a birth date to classify the session as under 18 or 18+. The full date of birth is used only in the browser to calculate the age and is not saved or sent to the app server. Only the resulting age band (adult/minor) is saved in this browser so the appropriate Party Tools can be shown. This is a self-declared age check, not identity or government-ID verification. Clear this site's browser storage to reset the age selection.</p>
         <h2 className="font-extrabold">Children and responsible use</h2>
-        <p className="muted text-sm">This is a social party game. Party Mode is optional and must not pressure anyone to consume alcohol. Do not use the game while driving or operating equipment.</p>
+        <p className="muted text-sm">Players under 18 will not see alcohol-related cards or drinking prompts. Party Mode is optional and must not pressure anyone to consume alcohol or perform a dare. Do not use the game while driving or operating equipment.</p>
         <h2 className="font-extrabold">Your choices</h2>
         <p className="muted text-sm">You can clear saved player groups by clearing this site's browser storage. This policy must be reviewed and updated before adding analytics, accounts, online play, payments, or other data collection.</p>
+        <button className="secondary-btn w-full" onClick={() => { try { localStorage.removeItem('sia-age-status'); } catch {} setBirthDate(''); setIsAdult(null); setStage('age-gate'); }}>UPDATE AGE CHECK</button>
         <p className="muted text-xs">Publisher: JANG FAMILY · Contact details will be added before public app-store release.</p>
       </section>}
       {stage === 'terms' && <section className="panel my-auto space-y-4">
@@ -633,14 +803,21 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <div className="rounded-xl border border-amber-300/30 bg-black/20 p-3 text-left space-y-3">
+          <div className="flex items-center justify-between gap-3"><b>⏱️ DARE CHALLENGE TIMER</b><input aria-label="Enable dare timer" type="checkbox" checked={dareTimerOn} onChange={event => setDareTimerOn(event.target.checked)}/></div>
+          {dareTimerOn && <label className="block text-sm">Oras para sa Dare
+            <select className="field mt-1 w-full" value={dareSeconds} onChange={event => setDareSeconds(Number(event.target.value))}>{[10,15,20,30,45,60,90].map(seconds => <option key={seconds} value={seconds}>{seconds} seconds</option>)}</select>
+          </label>}
+          <p className="muted text-xs">Awtomatikong magsisimula ang countdown kapag lumabas ang Dare. May ticking sound sa huling 5 segundo at alarm kapag time's up.</p>
+        </div>
         <button className="primary-btn w-full" onClick={rollPartyCard}>🃏 BUNOT NG RANDOM CARD</button>
         {partyRoll?.type !== 'choose' && <div className="grid grid-cols-2 gap-3">
           <button className="secondary-btn py-4" onClick={() => rollTruthOrDare('truth')}>💬 TRUTH</button>
           <button className="secondary-btn py-4" onClick={() => rollTruthOrDare('dare')}>🎭 DARE</button>
         </div>}
         {partyRoll?.type === 'choose' && !partyPrompt && <div className="grid grid-cols-2 gap-3"><button className="secondary-btn py-4" onClick={() => rollTruthOrDare('truth')}>💬 TRUTH</button><button className="secondary-btn py-4" onClick={() => rollTruthOrDare('dare')}>🎭 DARE</button></div>}
-        {partyPrompt && <div className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-5"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p><button className="secondary-btn mt-4 w-full" onClick={() => setPartyPrompt(null)}>TAPOS NA / NEXT</button></div>}
-        <div className="rounded-xl bg-white/5 p-3 text-left text-xs text-white/70">🔞 ALCOHOL IS FOR ADULTS ONLY. Kids must not participate in alcohol-related prompts. No specific drink is prescribed. Never force anyone to drink; safe non-alcoholic alternatives are always acceptable.</div>
+        {partyPrompt && <div className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-5"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p>{partyPrompt.kind === 'dare' && <div className="mt-4 rounded-xl bg-black/30 p-3"><div className="text-xs font-black tracking-widest text-amber-200">DARE COUNTDOWN</div><div className="text-4xl font-black tabular-nums">{dareTimerOn ? formatTime(dareRemaining) : 'NO TIMER'}</div>{dareTimeUp && <div className="mt-1 font-black text-rose-300">TIME'S UP! 💥</div>}</div>}<button className="secondary-btn mt-4 w-full" onClick={() => setPartyPrompt(null)}>TAPOS NA / NEXT</button></div>}
+        <div className="rounded-xl bg-white/5 p-3 text-left text-xs text-white/70">{isAdult ? '🔞 ALCOHOL IS FOR ADULTS ONLY. Walang obligasyong uminom; puwedeng pumili ng ligtas na non-alcoholic alternative.' : '🧒 KID-SAFE PARTY TOOLS: naka-hide ang lahat ng alcohol-related cards at drinking prompts.'} Walang dapat piliting gumawa ng dare; igalang ang boundaries ng bawat player.</div>
       </section>}
 
       {stage === 'party-draw' && <section className="panel my-auto space-y-5 text-center">
@@ -648,6 +825,11 @@ export default function Home() {
         <div className="eyebrow">RANDOM DRAW ORDER · {finalResult === 'crew' ? 'IMPOSTOR TEAM' : 'CREW TEAM'} · BUNOT #{drawCountForPlayer}</div>
         <h1 className="section-title">{drawQueue[drawIndex]?.player?.name || 'PLAYER'}</h1>
         <p className="muted text-sm">Ikaw ang susunod na bubunot. Pindutin ang card para i-flip at makita ang consequence.</p>
+        <div className="rounded-xl border border-amber-300/30 bg-black/20 p-3 text-left space-y-2">
+          <div className="flex items-center justify-between"><b>⏱️ DARE TIMER</b><input aria-label="Enable dare timer" type="checkbox" checked={dareTimerOn} onChange={event => setDareTimerOn(event.target.checked)}/></div>
+          {dareTimerOn && <select className="field w-full" value={dareSeconds} onChange={event => setDareSeconds(Number(event.target.value))}>{[10,15,20,30,45,60,90].map(seconds => <option key={seconds} value={seconds}>{seconds} seconds</option>)}</select>}
+        </div>
+
         <div className="party-draw-scene">
           <div className={`party-draw-card ${drawRevealed ? 'party-draw-card-revealed' : ''}`}>
             <div className="party-draw-card-inner">
@@ -659,13 +841,13 @@ export default function Home() {
         {!drawRevealed && <button className="primary-btn w-full" onClick={drawForCurrentPlayer}>🃏 BUNOT NG CARD</button>}
         {drawRevealed && drawCard?.type === 'choose' && drawChoice && <div className="space-y-3"><p className="font-bold text-amber-200">IKAW ANG PIPILI — pumili at gawin ang napili!</p><div className="grid grid-cols-2 gap-3"><button className="secondary-btn py-4" onClick={() => chooseDrawPrompt('truth')}>💬 TRUTH</button><button className="secondary-btn py-4" onClick={() => chooseDrawPrompt('dare')}>🎭 DARE</button></div></div>}
         {drawRevealed && drawCard?.type === 'choose' && partyPrompt && <div className="rounded-2xl border border-amber-300/40 bg-black/25 p-4"><div className="comic-burst-label">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p></div>}
-        {drawRevealed && drawCard && drawCard.type !== 'choose' && <div className="rounded-2xl border border-amber-300/40 bg-black/25 p-4"><div className="text-xl font-black text-amber-200">{drawCard.title}</div>{partyPrompt && <><div className="comic-burst-label mt-3">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p></>}{(drawCard.type === 'sip1' || drawCard.type === 'sip2') && <p className="mt-2 text-sm">🔞 Adults only. Kids must not participate in alcohol-related prompts. Walang kailangang uminom ng alak.</p>}{drawCard.type === 'pass' && <p className="mt-2 text-lg font-black">PASS – MA MUNA! 😎</p>}</div>}
+        {drawRevealed && drawCard && drawCard.type !== 'choose' && <div className="rounded-2xl border border-amber-300/40 bg-black/25 p-4"><div className="text-xl font-black text-amber-200">{drawCard.title}</div>{partyPrompt && <><div className="comic-burst-label mt-3">{partyPrompt.kind.toUpperCase()}</div><p className="mt-2 text-lg font-bold">{partyPrompt.text}</p>{partyPrompt.kind === 'dare' && <div className="mt-3 rounded-xl bg-black/30 p-3"><div className="text-xs font-black tracking-widest text-amber-200">DARE COUNTDOWN</div><div className="text-4xl font-black tabular-nums">{dareTimerOn ? formatTime(dareRemaining) : 'NO TIMER'}</div>{dareTimeUp && <div className="font-black text-rose-300">TIME'S UP! 💥</div>}</div>}</>}{(drawCard.type === 'sip1' || drawCard.type === 'sip2') && <p className="mt-2 text-sm">🔞 Adults only. Kids must not participate in alcohol-related prompts. Walang kailangang uminom ng alak.</p>}{drawCard.type === 'pass' && <p className="mt-2 text-lg font-black">PASS – MA MUNA! 😎</p>}</div>}
         {drawRevealed && (!drawChoice || partyPrompt) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button className="secondary-btn w-full" onClick={redrawForCurrentPlayer}>🃏 BUNOT ULIT · FLIP AGAIN</button>
           <button className="primary-btn w-full" onClick={nextDrawPlayer}>{drawIndex + 1 < drawQueue.length ? 'TAPOS NA — NEXT PLAYER →' : 'TAPOS NA ANG BUNUTAN →'}</button>
         </div>}
         <p className="muted text-xs">Bawat bagong bunot ay panibagong 3D card flip. Random ang player order; bawat player ay maaaring bumunot muli bago ipasa ang turn.</p>
-        <p className="rounded-xl bg-amber-300/10 p-3 text-left text-xs text-amber-100">🔞 ALCOHOL IS FOR ADULTS ONLY. Kids must not participate in alcohol-related prompts. No one is required to consume alcohol; choose a safe non-alcoholic alternative or skip the alcohol element.</p>
+        <p className="rounded-xl bg-amber-300/10 p-3 text-left text-xs text-amber-100">{isAdult ? '🔞 ALCOHOL IS FOR ADULTS ONLY. Walang obligasyong uminom; puwedeng non-alcoholic alternative.' : '🧒 Kid-safe mode: hindi kasama sa bunutan ang alcohol-related cards.'} Walang dapat piliting uminom o gumawa ng dare.</p>
       </section>}
 
       {stage === 'party-rematch' && <section className="panel my-auto space-y-5 text-center">
@@ -755,7 +937,7 @@ export default function Home() {
           <button onClick={() => alert('Rate App will be available after app-store release.')} className="underline">Rate App · Soon</button>
           <button onClick={() => alert('Restore Purchases is not available because this version has no in-app purchases.')} className="underline">Restore Purchases · Soon</button>
         </div>
-        <div className="text-[10px] tracking-widest text-white/30">SINO ANG IMPOSTOR? · VERSION 2.7.1</div>
+        <div className="text-[10px] tracking-widest text-white/30">SINO ANG IMPOSTOR? · VERSION 2.7.3</div>
       </footer>
     </div>
   </main>;

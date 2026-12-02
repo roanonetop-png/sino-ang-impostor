@@ -100,10 +100,10 @@ See `CHANGELOG-V2.6.md` for the Barkada Card Draw update. The post-game draw is 
 See `CHANGELOG-V2.7.md` for the Comic Party Update, additional categories, prompt anti-repeat fix, repeatable 3D card draws, and TARA LARO PA rematch screen. Online multiplayer remains planned.
 
 
-## Current release — Version 2.7.1
+## Historical release notes — Version 2.7.1
 - 19 selectable categories, each with an icon and bilingual words, clues, and decoys.
 - Additional categories: Filipino Celebrities, K-Pop Idols, Brands & Logos, Movies & TV Shows, and Mythical Creatures.
-- Truth and Dare prompt banks contain 30 prompts for each type in each intensity (120 prompts total). A prompt is not repeated until its bank is exhausted.
+- Truth and Dare prompt banks contained 30 prompts for each type in each intensity (120 prompts total in that release). A prompt is not repeated until its bank is exhausted.
 - After revealing a Barkada card, the same player can choose BUNOT ULIT to reset the card and perform another 3D flip, or pass to the next randomly ordered losing-team player.
 - After the final losing-team draw, the TARA LARO PA! rematch screen appears.
 - Alcohol reminder: adults only; children must not participate in alcohol-related prompts. No specific drink is prescribed and no one is forced to drink.
@@ -114,3 +114,18 @@ See `CHANGELOG-V2.7.md` for the Comic Party Update, additional categories, promp
 ## Version 2.7.1 stability patch
 
 After an elimination, Random Words now redistributes the refreshed secret word only to players who remain active. Impostor Alliance card display also uses the correct active player's identity. Online multiplayer remains Coming Soon.
+
+
+## Version 2.7.2 — Expanded How to Play Guide
+
+The in-app player guide now explains all current gameplay modes and setup options in Filipino and English, and includes FAQs about spotting the Impostor, role assignment, player count, local play, and Online Mode. See `CHANGELOG-V2.7.2.md`.
+
+
+## Version 2.7.3 — Expanded Player Guide & Age-Safe Party Update
+
+- First-entry birth-date age gate. The full date is not stored or transmitted; only the adult/minor age band is kept locally in the browser.
+- Under-18 players do not see SIP or alcohol-related cards. Kid-safe Truth, Dare, and other non-alcoholic party tools remain available.
+- The Filipino / English How to Play guide and FAQ now cover all game modes, Impostor settings, clue options, timers, Party Tools, age rules, and Dare countdown.
+- 50 prompts per Truth/Dare bank per intensity: 200 prompts total across Light and Barkada / Wild.
+- Optional Dare timer: 10–90 seconds, with final-five-second ticks and a time-up alarm. Timer controls are available in Party Tools and losing-team draw.
+- Online multiplayer remains Coming Soon; local pass-and-play only.

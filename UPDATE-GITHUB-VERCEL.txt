@@ -1,22 +1,21 @@
-SINO ANG IMPOSTOR? — VERSION 2.7.1
+SINO ANG IMPOSTOR? — VERSION 2.7.3
 
 1. Download and extract the ZIP.
 2. Open your existing GitHub repository: sino-ang-impostor.
 3. Upload the CONTENTS of the extracted sino-ang-impostor folder to the repository root.
 4. Commit changes to the main branch.
 5. Wait for Vercel deployment to finish.
-6. Open the deployed app and test:
-   - Home screen, comic dialogue, HAHAHA lettering, app logo, and JANG FAMILY credit
-   - Category selection and word difficulty
-   - Private role card hold-to-reveal and automatic hide
-   - Clue mode and bilingual clue display
-   - Random Words after an elimination: eliminated players must not receive another secret card
-   - Impostor Awareness and Alliance with multiple Impostors
-   - Voting, majority, tie, and Elimination Mode
-   - Truth/Dare anti-repeat banks
-   - Barkada draw: 3D flip, flip again, and next player
-   - TARA LARO PA rematch screen
-   - Privacy Policy and Terms of Use
+6. Test the first-entry Birth Date screen:
+   - Under 18: Home is accessible, but SIP and all alcohol-related cards are hidden.
+   - 18+: adult-only cards may appear; nobody is required to drink.
+   - Confirm the full birth date is not persisted; only adult/minor age status is stored locally.
+7. Open PAANO LARUIN? and test both Filipino and English instructions, modes, and FAQs.
+8. Test Party Tools in LIGHT / CHILL and BARKADA / MAS MAKULIT:
+   - 50 Truth and 50 Dare prompts in each intensity bank.
+   - No repeats until the selected bank is exhausted.
+   - Dare timer OFF and each available time setting (10, 15, 20, 30, 45, 60, 90 seconds).
+   - Final 5-second ticking and time-up alarm.
+   - Dare timer in both Party Tools and losing-team draw.
 
 Do not upload the enclosing folder as an extra nested directory.
-Online multiplayer is still marked Coming Soon. This release does not implement online rooms, accounts, or real-time multiplayer.
+Online multiplayer remains Coming Soon; this release is local pass-and-play.
