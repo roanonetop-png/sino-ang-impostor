@@ -33,6 +33,16 @@ function playTone(kind = 'tick') {
 }
 const formatTime = (n) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 
+// Fisher–Yates: unbiased shuffle; always returns a new array.
+function shuffleArray(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 export default function Home() {
   const [language, setLanguage] = useState('fil');
   const [birthDate, setBirthDate] = useState('');
@@ -471,7 +481,7 @@ export default function Home() {
     if (wordDifficulty !== 'random') pool = pool.filter(w => w.difficulty === wordDifficulty);
     if (!pool.length) return alert('Walang salita sa napiling difficulty. Piliin ang Random o ibang category.');
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    const ids = clean.map((_, i) => i).sort(() => Math.random() - 0.5);
+    const ids = shuffleArray(clean.map((_, i) => i));
     const impostors = new Set(ids.slice(0, impostorCount));
     const playersData = clean.map((name, i) => ({ name, role: impostors.has(i) ? 'impostor' : 'crew' }));
     setGame({
@@ -485,7 +495,7 @@ export default function Home() {
       impostorAlliance: clean.length > 0 && impostorCount >= 2 && impostorAwareness === 'aware' ? impostorAlliance : 'lone',
       eliminationMode
     });
-    setDistributionOrder(clean.map((_, i) => i)); setIndex(0); setRevealed(false); setRevealAutoClosed(false); setRevealClosing(false); setStage('cards'); setFinalResult(null); setFinalGuess(''); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null);
+    setDistributionOrder(shuffleArray(clean.map((_, i) => i))); setIndex(0); setRevealed(false); setRevealAutoClosed(false); setRevealClosing(false); setStage('cards'); setFinalResult(null); setFinalGuess(''); setRoundNumber(1); setEliminated([]); setBallots([]); setVoteOutcome(null); setAccusedIndex(null);
   }
   function finishDistribution() {
     const alive = players.map((p, i) => ({ p, i })).filter(x => !eliminated.includes(x.i)).map(x => x.i);
@@ -551,7 +561,7 @@ export default function Home() {
   const activePlayer = players[activePlayerIndex];
   function prepareVotingRoom() {
     const alive = players.map((p, i) => ({ p, i })).filter(x => !eliminated.includes(x.i)).map(x => x.i);
-    setVoterOrder([...alive].sort(() => Math.random() - 0.5)); setVoteTally([]); setStage('round-end');
+    setVoterOrder(shuffleArray(alive)); setVoteTally([]); setStage('round-end');
   }
   function openVoting() {
     setVoterIndex(0); setBallots([]); setVoteChoice(''); setVoteRemaining(voteSeconds); setStage('voting'); timerLock.current = false;
@@ -580,7 +590,7 @@ export default function Home() {
       const nextWord = choices[Math.floor(Math.random() * choices.length)];
       setGame(old => ({ ...old, secretWord: nextWord }));
       const activeIndices = players.map((_, i) => i).filter(i => !eliminatedIndices.includes(i));
-      setDistributionOrder(activeIndices); setIndex(0); setRevealed(false); setRevealAnimating(false); setRevealAutoClosed(false); setRevealClosing(false);
+      setDistributionOrder(shuffleArray(activeIndices)); setIndex(0); setRevealed(false); setRevealAnimating(false); setRevealAutoClosed(false); setRevealClosing(false);
       setStage('cards');
       return;
     }

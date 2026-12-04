@@ -141,3 +141,8 @@ Game Setup now uses a compact, one-screen overview with short summary rows. Sele
 - Replaced the app icon and PWA 512px icon with a newly created, original split-mask / spade comic emblem.
 - The new mark is a distinct design and does not reproduce the supplied hooded-hacker reference image.
 - The in-game hooded character artwork remains separate from the app icon.
+
+
+## Version 2.8.3 — Randomized Secret Card Distribution
+
+Player reveal order is independently randomized from the player list using Fisher–Yates shuffle. Roles are assigned from a separate shuffle while preserving the selected Impostor count. The reveal sequence is fixed for the current distribution session so no player is repeated or skipped. Random Words creates a fresh shuffled reveal sequence from remaining players while preserving roles and Impostor identities. Crew share one secret word per round; Impostors receive the configured clue/decoy behavior.
